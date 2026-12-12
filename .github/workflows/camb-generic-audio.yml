@@ -37,7 +37,7 @@ jobs:
           if not key:
               raise SystemExit("Configurer le secret CAMB_API_KEY avant le lancement.")
           prompts={
-              "i4_turbo":"Realistic turbo inline-four petrol car, sporty exhaust, smooth idle to full throttle rev-up, close tailpipe, no ambience.",
+              "i4_turbo":"Real car turbo inline-4 exhaust, one slow steady acceleration from idle to redline over 15 seconds, no gear shifts or rev blips.",
               "i4_atmo":"Realistic naturally aspirated inline-four petrol car, crisp exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
               "i5_turbo":"Realistic turbo inline-five petrol car, distinctive raspy exhaust, idle to high RPM, close tailpipe, no ambience.",
               "i6":"Realistic German inline-six petrol car, smooth deep exhaust, idle to high RPM under load, close tailpipe, no ambience.",
@@ -60,7 +60,7 @@ jobs:
           for name,prompt in prompts.items():
               if family not in (name,"all"): continue
               assert len(prompt)<=130
-              created=json.loads(req("text-to-sound",{"prompt":prompt,"duration":10,"audio_type":"sound"}))
+              created=json.loads(req("text-to-sound",{"prompt":prompt,"duration":15,"audio_type":"sound"}))
               task=created["task_id"]
               print(name, "task created",flush=True)
               deadline=time.monotonic()+180
