@@ -1,5 +1,8 @@
 name: CAMB AI - moteurs generiques
 on:
+  push:
+    paths:
+      - '.github/workflows/camb-generic-audio.yml'
   workflow_dispatch:
     inputs:
       family:
@@ -26,7 +29,7 @@ jobs:
       - name: Generer les WAV
         env:
           CAMB_API_KEY: ${{ secrets.CAMB_API_KEY }}
-          FAMILY: ${{ inputs.family }}
+          FAMILY: ${{ inputs.family || 'i4_turbo' }}
         run: |
           python - <<'PY'
           import os, json, time, urllib.request, urllib.error, pathlib, wave
