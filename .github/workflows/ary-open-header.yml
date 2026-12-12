@@ -1,0 +1,110 @@
+name: ARY - son brut collecteur sans ligne
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ary-open-header.yml'
+permissions:
+  contents: read
+jobs:
+  ary-export:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperer Engine Simulator
+        run: git clone --recursive --branch master https://github.com/Talhasarac/engine-sim-sound-exporter.git exporter
+      - name: Installer Flex et Bison
+        run: |
+          choco install winflexbison3 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: boost-filesystem-win2022-static-v1
+      - name: Installer Boost filesystem
+        run: |
+          vcpkg install boost-filesystem:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compiler le moteur audio
+        working-directory: exporter
+        run: |
+          $p = "dependencies/submodules/piranha/src/path.cpp"
+          (Get-Content $p -Raw).Replace("->is_complete()", "->is_absolute()") | Set-Content $p
+          $root = "CMakeLists.txt"
+          $cm = Get-Content $root -Raw
+          $cm = $cm.Replace("cmake_minimum_required(VERSION 3.10)", "cmake_minimum_required(VERSION 3.15)")
+          Set-Content $root $cm
+          @'
+          from pathlib import Path
+          p=Path("src/audio_export_main.cpp")
+          s=p.read_text()
+          def replace(old,new):
+              global s
+              assert s.count(old)==1, old
+              s=s.replace(old,new,1)
+          replace("    int targetRecordedSamples)\n{", "    int targetRecordedSamples, bool sweep = false)\n{")
+          replace("        while (loaded->simulator->simulateStep()) {\n            // Run all physics iterations for this offline frame.\n        }", """        while (true) {
+                      if (sweep) {
+                          const double f = loaded->simulator->getCurrentIteration() /
+                              static_cast<double>(std::max(1, loaded->simulator->simulationSteps()));
+                          const double t = std::clamp((elapsed + frameSeconds * f - 0.5) / (seconds - 1.0), 0.0, 1.0);
+                          const int rpm = 800 + static_cast<int>(std::lround(6700.0 * t));
+                          loaded->simulator->m_dyno.m_rotationSpeed = units::rpm(rpm);
+                          loaded->engine->setSpeedControl(0.35 + 0.65 * std::clamp(t * 15.0, 0.0, 1.0));
+                      }
+                      if (!loaded->simulator->simulateStep()) break;
+                  }""")
+          replace("    if (options.exportStartup) {\n        exportStartup(options, baseName, &manifest);\n    }", """    LoadedSimulation loaded = loadSimulation(options.scriptPath);
+              prepareSteadyRpm(&loaded, 800, options.warmupSeconds, 0.35);
+              std::vector<int16_t> audio;
+              const int count = static_cast<int>(std::lround(options.durationSeconds * AudioSampleRate));
+              audio.reserve(count);
+              advanceSimulation(&loaded, options.durationSeconds, &audio, count, true);
+              std::cout << "Final actual RPM: " << loaded.engine->getRpm() << std::endl;
+              audio.resize(count);
+              exportClip(options.outputDirectory / "ARY_collecteur_800_7500.wav", audio,
+                  &manifest, "dyno_sweep", 7500, 100, false, options.durationSeconds);
+              destroySimulation(&loaded);
+              writeManifest(options.outputDirectory / "unity_audio_manifest.csv", manifest);
+              return;""")
+          replace("    loaded.simulator->synthesizer().setAudioParameters(audioParams);", """    audioParams.convolution = 0.0f;
+              loaded.simulator->synthesizer().setAudioParameters(audioParams);""")
+          p.write_text(s)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $flex = (Get-Command win_flex.exe -ErrorAction Stop).Source
+          $bison = (Get-Command win_bison.exe -ErrorAction Stop).Source
+          cmake -S . -B build-exporter -G "Visual Studio 17 2022" -A x64 -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_POLICY_DEFAULT_CMP0091=NEW "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DBoost_USE_STATIC_LIBS=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build-exporter --target engine-sim-exporter --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exporter uniquement le 1.8T ARY
+        working-directory: exporter
+        run: |
+          $s = Get-Content ../audio/ary_18t.mr -Raw
+          $s.Replace("redline: 6500", "redline: 7500").Replace("rev_limit: 6800", "rev_limit: 7700").Replace("length: 2400 * units.mm", "length: 250 * units.mm").Replace("audio_volume: 0.18", "audio_volume: 0.018").Replace("outlet_flow_rate: k_carb(400)", "outlet_flow_rate: k_carb(1000)") | Set-Content assets/ary_18t.mr
+          .\build-exporter\Release\engine-sim-exporter.exe --script assets/ary_18t.mr --out exports/ary-open --duration 8 --rpm 800 --throttle 100 --no-startup --no-ignition-off
+          if ($LASTEXITCODE -ne 0) {
+            if (Test-Path error_log.log) { Get-Content error_log.log }
+            exit $LASTEXITCODE
+          }
+          $files = @(Get-ChildItem exports/ary -Filter *.wav)
+          if ( $files.Count -ne 1) { throw "1 WAV attendu, trouves: $($files.Count)" }
+          if (!(Test-Path exports/ary/unity_audio_manifest.csv)) { throw "Manifest absent" }
+      - name: Archiver les sons ARY
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARY-collecteur-sans-ligne
+          path: exporter/exports/ary/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Archiver les erreurs eventuelles
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ary-diagnostic
+          path: |
+            exporter/error_log.log
+            exporter/build-exporter/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
