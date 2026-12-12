@@ -1,0 +1,67 @@
+name: EngineLab - ARY origine et inox
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/enginelab-ary.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Recuperer EngineLab
+        run: git clone --depth 1 https://github.com/zolaski333/EngineLab.git lab
+      - name: Dependances
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ninja-build libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev libglu1-mesa-dev libcurl4-openssl-dev ffmpeg
+      - name: Compiler seulement les outils audio
+        working-directory: lab
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENGINELAB_BUILD_TESTS=OFF -DENGINELAB_ENABLE_WARNINGS_AS_ERRORS=OFF
+          cmake --build build --target EngineLabDesignBench EngineLabOfflineAudioExporter --parallel 2
+      - name: Creer les deux moteurs ARY
+        working-directory: lab
+        run: |
+          cat > ary.spec <<'EOF'
+          key=ary_stock; name=ARY-stock; cycle=4t; fuel=gasoline; use=sport_car; layout=inline; cylinders=4; bore=81; stroke=86.4; compression_ratio=9.5; redline_rpm=7500; induction=turbo; boost=1.8; turbo_count=1; fuel_system=port_injection; exhaust_system=single; exhaust_silencer=packed_box; exhaust_midpipe_diameter_mm=55
+          key=ary_inox; name=ARY-inox; cycle=4t; fuel=gasoline; use=sport_car; layout=inline; cylinders=4; bore=81; stroke=86.4; compression_ratio=9.5; redline_rpm=7500; induction=turbo; boost=1.8; turbo_count=1; fuel_system=port_injection; exhaust_system=single; exhaust_silencer=straight_through; exhaust_midpipe_diameter_mm=63.5; exhaust_outlet_diameter_mm=63.5
+          EOF
+          build/tools/EngineLabDesignBench --spec ary.spec --catalog-root . --output designed --values design-values.csv
+          cp designed/engines/*.yaml engines/
+          python3 - <<'PY'
+          import json
+          def stage(name,seconds,starter,governed,throttle,lo,hi):
+              return dict(name=name,duration_seconds=seconds,ignition=True,starter=starter,governed=governed,throttle_start=throttle,throttle_end=throttle,load_start=0.,load_end=0.,target_rpm_start=lo,target_rpm_end=hi)
+          scenario=dict(schema_version=1,name="ARY comparison",stages=[
+              stage("start",1.5,True,False,.12,800,800),
+              stage("idle",1.5,False,True,.12,800,800),
+              stage("pull",7.,False,True,1.,800,7500)])
+          open("ary-scenario.json","w").write(json.dumps(scenario))
+          PY
+      - name: Exporter les deux echappements
+        working-directory: lab
+        run: |
+          mkdir -p ../result
+          cp ary.spec ary-scenario.json design-values.csv designed/engines/*.yaml ../result/
+          failed=0
+          for variant in stock inox; do
+            if build/tools/EngineLabOfflineAudioExporter --engine "ARY-$variant" --catalog-root . --output "renders/$variant" --scenario ary-scenario.json --sample-rate 48000 --format pcm24 --stems --combustion 0 --intake 0 --mechanical 0 --exhaust 1 --convolution 0; then
+              cp "renders/$variant/stem_exhaust_dry.wav" "../result/ARY-$variant.wav"
+              ffmpeg -hide_banner -loglevel error -i "../result/ARY-$variant.wav" -c:a libmp3lame -b:a 192k "../result/ARY-$variant.mp3"
+              cp "renders/$variant/manifest.json" "../result/ARY-$variant-manifest.json"
+            else
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Archiver les sons et les configurations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngineLab-ARY-stock-inox
+          path: result/
+          if-no-files-found: warn
+          retention-days: 7
