@@ -1,0 +1,87 @@
+name: CAMB AI - moteurs generiques
+on:
+  workflow_dispatch:
+    inputs:
+      family:
+        description: "Famille a tester (all utilise 8 generations)"
+        type: choice
+        default: i4_turbo
+        options:
+          - i4_turbo
+          - i4_atmo
+          - i5_turbo
+          - i6
+          - v6
+          - v8
+          - v10
+          - diesel
+          - all
+permissions:
+  contents: read
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Generer les WAV
+        env:
+          CAMB_API_KEY: ${{ secrets.CAMB_API_KEY }}
+          FAMILY: ${{ inputs.family }}
+        run: |
+          python - <<'PY'
+          import os, json, time, urllib.request, urllib.error, pathlib, wave
+          key=os.environ.get("CAMB_API_KEY")
+          if not key:
+              raise SystemExit("Configurer le secret CAMB_API_KEY avant le lancement.")
+          prompts={
+              "i4_turbo":"Realistic turbo inline-four petrol car, sporty exhaust, smooth idle to full throttle rev-up, close tailpipe, no ambience.",
+              "i4_atmo":"Realistic naturally aspirated inline-four petrol car, crisp exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
+              "i5_turbo":"Realistic turbo inline-five petrol car, distinctive raspy exhaust, idle to high RPM, close tailpipe, no ambience.",
+              "i6":"Realistic German inline-six petrol car, smooth deep exhaust, idle to high RPM under load, close tailpipe, no ambience.",
+              "v6":"Realistic Japanese V6 petrol sports car, resonant raspy exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
+              "v8":"Realistic American crossplane V8 muscle car, deep burbling exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
+              "v10":"Realistic high-revving V10 supercar, sharp powerful exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
+              "diesel":"Realistic four-cylinder turbo diesel car, deep exhaust rumble, smooth idle to 4500 RPM, close tailpipe, no ambience."
+          }
+          root="https://client.camb.ai/apis/"
+          def req(path,data=None):
+              body=json.dumps(data).encode() if data is not None else None
+              r=urllib.request.Request(root+path,data=body,headers={"x-api-key":key,"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(r,timeout=60) as response:
+                      return response.read()
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(f"CAMB API HTTP {e.code} on {path.split('/')[0]}") from None
+          family=os.environ["FAMILY"]
+          out=pathlib.Path("sounds");out.mkdir(exist_ok=True)
+          for name,prompt in prompts.items():
+              if family not in (name,"all"): continue
+              assert len(prompt)<=130
+              created=json.loads(req("text-to-sound",{"prompt":prompt,"duration":10,"audio_type":"sound"}))
+              task=created["task_id"]
+              print(name, "task created",flush=True)
+              deadline=time.monotonic()+180
+              while time.monotonic()<deadline:
+                  time.sleep(3)
+                  status=json.loads(req("text-to-sound/"+str(task)))
+                  state=str(status.get("status","")).lower()
+                  if state in ("success","completed"):
+                      audio=req("text-to-sound-result/"+str(status["run_id"]))
+                      if not (audio[:4]==b"RIFF" and audio[8:12]==b"WAVE"):
+                          raise RuntimeError("Result is not a WAV; inspect API response format.")
+                      path=out/(name+".wav");path.write_bytes(audio)
+                      print(name,"saved",len(audio),"bytes",flush=True)
+                      break
+                  if state in ("error","failed","failure","cancelled","canceled"):
+                      raise RuntimeError("Sound generation failed: "+name)
+              else:
+                  raise TimeoutError("Sound generation timed out: "+name)
+          PY
+      - name: Recuperer les sons generes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CAMB-moteurs-generiques
+          path: sounds/
+          if-no-files-found: warn
+          retention-days: 7
