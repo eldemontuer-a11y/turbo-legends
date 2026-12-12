@@ -1,0 +1,140 @@
+// Turbo Legends - ARY 1.8T acoustic prototype.
+// Geometry: 81 x 86.4 mm, CR 9.5:1. Cam/port/exhaust estimates.
+// Engine Sim has no physical turbo model: exhaust approximation only.
+import "engine_sim.mr"
+units units()
+constants constants()
+impulse_response_library ir_lib()
+private node ary_wires {
+    output wire1: ignition_wire();
+    output wire2: ignition_wire();
+    output wire3: ignition_wire();
+    output wire4: ignition_wire();
+}
+public node ary_engine {
+    alias output __out: engine;
+    ary_wires wires()
+    engine engine(name: "Audi ARY 1.8T 20V acoustic prototype",
+        starter_torque: 70 * units.lb_ft, starter_speed: 450 * units.rpm,
+        redline: 6500 * units.rpm, throttle_gamma: 1.6,
+        fuel: fuel(max_burning_efficiency: 0.9),
+        hf_gain: 0.01, noise: 0.65, jitter: 0.18, simulation_frequency: 20000)
+    label stroke(86.4 * units.mm)
+    label bore(81 * units.mm)
+    label rod_length(144 * units.mm)
+    label compression_height(32.7 * units.mm)
+    label rod_mass(540 * units.g)
+    crankshaft c0(throw: stroke / 2, flywheel_mass: 8 * units.kg,
+        mass: 12 * units.kg, friction_torque: 3 * units.lb_ft,
+        moment_of_inertia: disk_moment_of_inertia(mass: 12 * units.kg, radius: stroke / 2) + disk_moment_of_inertia(mass: 8 * units.kg, radius: 140 * units.mm),
+        position_x: 0, position_y: 0, tdc: constants.pi / 2)
+    rod_journal rj1(angle: 0 * units.deg)
+    rod_journal rj2(angle: 180 * units.deg)
+    rod_journal rj3(angle: 180 * units.deg)
+    rod_journal rj4(angle: 0 * units.deg)
+    c0
+        .add_rod_journal(rj1)
+        .add_rod_journal(rj2)
+        .add_rod_journal(rj3)
+        .add_rod_journal(rj4)
+    piston_parameters pp(mass: 360 * units.g, compression_height: compression_height,
+        wrist_pin_position: 0 * units.mm, displacement: 0.0)
+    connecting_rod_parameters rp(mass: rod_mass, length: rod_length,
+        moment_of_inertia: rod_moment_of_inertia(mass: rod_mass, length: rod_length), center_of_mass: 0)
+    cylinder_bank_parameters bp(bore: bore, deck_height: stroke / 2 + rod_length + compression_height)
+    intake intake(plenum_volume: 1.6 * units.L, plenum_cross_section_area: 18 * units.cm2,
+        intake_flow_rate: k_carb(380), runner_flow_rate: k_carb(140),
+        runner_length: 12 * units.inch, idle_flow_rate: k_carb(0),
+        idle_throttle_plate_position: 0.9965)
+    exhaust_system_parameters ep(outlet_flow_rate: k_carb(400),
+        primary_tube_length: 200 * units.mm, primary_flow_rate: k_carb(180), velocity_decay: 1.0)
+    exhaust_system exhaust0(ep, length: 2400 * units.mm, audio_volume: 0.18,
+        impulse_response: ir_lib.mild_exhaust_0_reverb)
+    cylinder_bank b0(bp, angle: 0)
+    b0
+        .add_cylinder(piston: piston(pp, blowby: k_28inH2O(0.01)),
+            connecting_rod: connecting_rod(rp), rod_journal: rj1,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire1,
+            primary_length: 100 * units.mm, sound_attenuation: 0.95)
+        .add_cylinder(piston: piston(pp, blowby: k_28inH2O(0.01)),
+            connecting_rod: connecting_rod(rp), rod_journal: rj2,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire2,
+            primary_length: 75 * units.mm, sound_attenuation: 0.95)
+        .add_cylinder(piston: piston(pp, blowby: k_28inH2O(0.01)),
+            connecting_rod: connecting_rod(rp), rod_journal: rj3,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire3,
+            primary_length: 55 * units.mm, sound_attenuation: 0.95)
+        .add_cylinder(piston: piston(pp, blowby: k_28inH2O(0.01)),
+            connecting_rod: connecting_rod(rp), rod_journal: rj4,
+            intake: intake, exhaust_system: exhaust0, ignition_wire: wires.wire4,
+            primary_length: 85 * units.mm, sound_attenuation: 0.95)
+    engine.add_cylinder_bank(b0)
+    engine.add_crankshaft(c0)
+    harmonic_cam_lobe il(duration_at_50_thou: 210 * units.deg, gamma: 1.1, lift: 8.4 * units.mm, steps: 100)
+    harmonic_cam_lobe el(duration_at_50_thou: 208 * units.deg, gamma: 1.1, lift: 9.3 * units.mm, steps: 100)
+    camshaft_parameters cp(advance: 0 * units.deg, base_radius: 17 * units.mm)
+    camshaft ic(cp, lobe_profile: il)
+    camshaft ec(cp, lobe_profile: el)
+    ic
+        .add_lobe(470 * units.deg)
+        .add_lobe(1010 * units.deg)
+        .add_lobe(650 * units.deg)
+        .add_lobe(830 * units.deg)
+    ec
+        .add_lobe(246 * units.deg)
+        .add_lobe(786 * units.deg)
+        .add_lobe(426 * units.deg)
+        .add_lobe(606 * units.deg)
+    function inf(50 * units.thou)
+    inf
+        .add_flow_sample(0, 0)
+        .add_flow_sample(50, 48)
+        .add_flow_sample(100, 90)
+        .add_flow_sample(150, 130)
+        .add_flow_sample(200, 165)
+        .add_flow_sample(250, 190)
+        .add_flow_sample(300, 205)
+        .add_flow_sample(350, 212)
+        .add_flow_sample(400, 214)
+    function exf(50 * units.thou)
+    exf
+        .add_flow_sample(0, 0)
+        .add_flow_sample(50, 32)
+        .add_flow_sample(100, 63)
+        .add_flow_sample(150, 92)
+        .add_flow_sample(200, 120)
+        .add_flow_sample(250, 143)
+        .add_flow_sample(300, 158)
+        .add_flow_sample(350, 167)
+        .add_flow_sample(400, 171)
+    b0.set_cylinder_head(generic_cylinder_head(
+        chamber_volume: 52.38 * units.cc,
+        intake_runner_volume: 110 * units.cc, intake_runner_cross_section_area: 5.2 * units.cm2,
+        exhaust_runner_volume: 45 * units.cc, exhaust_runner_cross_section_area: 3.8 * units.cm2,
+        intake_port_flow: inf, exhaust_port_flow: exf,
+        valvetrain: standard_valvetrain(intake_camshaft: ic, exhaust_camshaft: ec)))
+    function timing(1000 * units.rpm)
+    timing
+        .add_sample(0 * units.rpm, 10 * units.deg)
+        .add_sample(1000 * units.rpm, 10 * units.deg)
+        .add_sample(2000 * units.rpm, 18 * units.deg)
+        .add_sample(3000 * units.rpm, 22 * units.deg)
+        .add_sample(4000 * units.rpm, 26 * units.deg)
+        .add_sample(6500 * units.rpm, 28 * units.deg)
+    ignition_module ign(timing_curve: timing, rev_limit: 6800 * units.rpm, limiter_duration: 0.1)
+    ign
+        .connect_wire(wires.wire1, 0 * units.deg)
+        .connect_wire(wires.wire3, 180 * units.deg)
+        .connect_wire(wires.wire4, 360 * units.deg)
+        .connect_wire(wires.wire2, 540 * units.deg)
+    engine.add_ignition_module(ign)
+}
+public node main {
+    set_engine(ary_engine())
+    set_vehicle(vehicle(mass: 1350 * units.kg, drag_coefficient: 0.32,
+        cross_sectional_area: 2.1 * units.m * units.m, diff_ratio: 3.94,
+        tire_radius: 0.31 * units.m, rolling_resistance: 180 * units.N))
+    set_transmission(transmission(max_clutch_torque: 250 * units.lb_ft)
+        .add_gear(3.36).add_gear(2.09).add_gear(1.47).add_gear(1.10).add_gear(0.87).add_gear(0.72))
+}
+main()
