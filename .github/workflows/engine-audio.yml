@@ -32,9 +32,13 @@ jobs:
         run: |
           $p = "dependencies/submodules/piranha/src/path.cpp"
           (Get-Content $p -Raw).Replace("->is_complete()", "->is_absolute()") | Set-Content $p
+          $root = "CMakeLists.txt"
+          $cm = Get-Content $root -Raw
+          $cm = $cm.Replace("cmake_minimum_required(VERSION 3.10)", "cmake_minimum_required(VERSION 3.15)")
+          Set-Content $root $cm
           $flex = (Get-Command win_flex.exe -ErrorAction Stop).Source
           $bison = (Get-Command win_bison.exe -ErrorAction Stop).Source
-          cmake -S . -B build-exporter -G "Visual Studio 17 2022" -A x64 -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DBoost_USE_STATIC_LIBS=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
+          cmake -S . -B build-exporter -G "Visual Studio 17 2022" -A x64 -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_POLICY_DEFAULT_CMP0091=NEW "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DBoost_USE_STATIC_LIBS=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build-exporter --target engine-sim-exporter --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
