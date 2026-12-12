@@ -1,0 +1,84 @@
+name: Turbo Legends - ICEsim 1.8T audio
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ary-icesim.yml'
+permissions:
+  contents: read
+jobs:
+  ary-sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Recuperer ICEsim
+        run: git clone --depth 1 https://github.com/Agent00PED/ice-simulator.git icesim
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Creer le moteur ARY et le banc audio
+        working-directory: icesim
+        run: |
+          cat > ary.ice <<'ENGINE'
+          # ARY acoustic approximation, not a measured K03s map.
+          engine "Audi 1.8T ARY 20V" {
+            bore 81mm
+            stroke 86.4mm
+            rod 144mm
+            compression 9.5
+            bank A { angle 0deg; cylinders 1 2 3 4 }
+            crank { throws 0deg 180deg 180deg 0deg; main_bearings 5 }
+            firing_order 1 3 4 2
+            valvetrain {
+              cam intake { lift 8.4mm; duration 244deg; centerline 110deg; valves 3; valve_diameter 26.9mm }
+              cam exhaust { lift 9.3mm; duration 240deg; centerline 114deg; valves 2; valve_diameter 29.9mm }
+            }
+            intake { throttle 60mm; plenum 1.6L; runner_length 0.30m; runner_diameter 35mm }
+            fuel { system port; octane 98; lambda 1; lambda_wot 0.85; overrun cut }
+            ignition { idle 800rpm; rev_limit 6800rpm; redline 6500rpm; limiter fuel; advance 800rpm 10deg 2000rpm 18deg 3500rpm 22deg 6500rpm 26deg }
+            induction turbo { boost 0.75bar; compressor 51mm; turbine_area 0.000075; inertia 0.000014; intercooler 0.65; pipe_volume 3L; bov recirculation }
+            exhaust {
+              primary 0.16m 32mm
+              group A { cylinders 1 2 3 4; collector 0.20m 48mm }
+              midpipe 1.65m
+              resonator { frequency 125Hz; volume 3L; damping 0.4 }
+              muffler { volume 10L; length 0.48m }
+              tailpipe 0.65m 55mm
+              wall_loss 0.20
+            }
+          }
+          vehicle { mass 1350kg; cd 0.32; frontal_area 2.1; wheel_radius 0.31m; drive awd; gears 3.36 2.09 1.47 1.10 0.87 0.72; final_drive 3.94 }
+          ENGINE
+          cat > ary-export.mjs <<'SCRIPT'
+          import fs from 'node:fs';
+          import { buildSpec } from './src/dsl/build.js';
+          import { AudioEngine } from './src/audio/core.js';
+          import { renderScript, encodeWav } from './src/audio/exporter.js';
+          const spec=buildSpec(fs.readFileSync('ary.ice','utf8')), rate=48000;
+          fs.mkdirSync('ary-out',{recursive:true});
+          const tests=[
+           ['01-ralenti', {seconds:4,events:[{t:0,throttle:0}]}],
+           ['02-2000-tr-min', {seconds:4,events:[{t:0,dynoRpm:2000,throttle:0.65}]}],
+           ['03-3500-tr-min', {seconds:4,events:[{t:0,dynoRpm:3500,throttle:0.85}]}],
+           ['04-5000-tr-min', {seconds:4,events:[{t:0,dynoRpm:5000,throttle:1}]}],
+           ['05-acceleration-lacher', {seconds:10,events:[{t:0,throttle:0},{t:1,sweep:{from:1300,to:6500,seconds:6},throttle:1},{t:7,throttle:0,mode:'free'}]}],
+          ];
+          for(const [name,seq] of tests){
+           const e=new AudioEngine(spec,rate,2); e.env.mode='chase'; e.gains.mech=0.25;
+           const {L,R}=renderScript(e,seq,rate);
+           let peak=0,sum=0; for(let i=0;i<L.length;i++){if(!Number.isFinite(L[i])||!Number.isFinite(R[i]))throw Error('Nonfinite '+name); peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]));sum+=L[i]*L[i]+R[i]*R[i];}
+           if(peak<0.0001)throw Error('Silent '+name);
+           fs.writeFileSync('ary-out/'+name+'.wav',Buffer.from(encodeWav([L,R],rate)));
+           console.log(name, 'peak',peak,'RMS',Math.sqrt(sum/(2*L.length)));
+          }
+          fs.copyFileSync('ary.ice','ary-out/ary.ice');
+          fs.writeFileSync('ary-out/README.txt','Prototype ICEsim ARY. Simulated audio; dimensions of engine known, camshaft, exhaust and turbo map approximated. Not a recording. Listen and validate before adding to Turbo Legends. Source: https://github.com/Agent00PED/ice-simulator\n');
+          SCRIPT
+          node ary-export.mjs
+      - name: Exporter les cinq sons
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARY-ICEsim-5-sons
+          path: icesim/ary-out/
+          if-no-files-found: error
+          retention-days: 7
