@@ -1,0 +1,136 @@
+name: Trois moteurs - comparaison echappement
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/three-engine-sweep.yml'
+permissions:
+  contents: read
+jobs:
+  ary-export:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperer Engine Simulator
+        run: git clone --recursive --branch master https://github.com/Talhasarac/engine-sim-sound-exporter.git exporter
+      - name: Installer Flex et Bison
+        run: |
+          choco install winflexbison3 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: boost-filesystem-win2022-static-v1
+      - name: Installer Boost filesystem
+        run: |
+          vcpkg install boost-filesystem:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compiler le moteur audio
+        working-directory: exporter
+        run: |
+          $p = "dependencies/submodules/piranha/src/path.cpp"
+          (Get-Content $p -Raw).Replace("->is_complete()", "->is_absolute()") | Set-Content $p
+          $root = "CMakeLists.txt"
+          $cm = Get-Content $root -Raw
+          $cm = $cm.Replace("cmake_minimum_required(VERSION 3.10)", "cmake_minimum_required(VERSION 3.15)")
+          Set-Content $root $cm
+          @'
+          from pathlib import Path
+          p=Path("src/audio_export_main.cpp")
+          s=p.read_text()
+          def replace(old,new):
+              global s
+              assert s.count(old)==1, old
+              s=s.replace(old,new,1)
+          replace("    int targetRecordedSamples)\n{", "    int targetRecordedSamples, int sweep = 0)\n{")
+          replace("        while (loaded->simulator->simulateStep()) {\n            // Run all physics iterations for this offline frame.\n        }", """        while (true) {
+                      if (sweep) {
+                          const double f = loaded->simulator->getCurrentIteration() /
+                              static_cast<double>(std::max(1, loaded->simulator->simulationSteps()));
+                          const double t = std::clamp((elapsed + frameSeconds * f - 0.5) / (seconds - 1.0), 0.0, 1.0);
+                          const int rpm = 800 + static_cast<int>(std::lround((sweep - 800.0) * t));
+                          loaded->simulator->m_dyno.m_rotationSpeed = units::rpm(rpm);
+                          loaded->engine->setSpeedControl(0.35 + 0.65 * std::clamp(t * 15.0, 0.0, 1.0));
+                      }
+                      if (!loaded->simulator->simulateStep()) break;
+                  }""")
+          replace("    if (options.exportStartup) {\n        exportStartup(options, baseName, &manifest);\n    }", """    LoadedSimulation loaded = loadSimulation(options.scriptPath);
+              prepareSteadyRpm(&loaded, 800, options.warmupSeconds, 0.35);
+              std::vector<int16_t> audio;
+              const int count = static_cast<int>(std::lround(options.durationSeconds * AudioSampleRate));
+              audio.reserve(count);
+              advanceSimulation(&loaded, options.durationSeconds, &audio, count, rpmTargets.front());
+              std::cout << "Final actual RPM: " << loaded.engine->getRpm() << std::endl;
+              audio.resize(count);
+              exportClip(options.outputDirectory / "acceleration.wav", audio,
+                  &manifest, "dyno_sweep", rpmTargets.front(), 100, false, options.durationSeconds);
+              destroySimulation(&loaded);
+              writeManifest(options.outputDirectory / "unity_audio_manifest.csv", manifest);
+              return;""")
+          p.write_text(s)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $flex = (Get-Command win_flex.exe -ErrorAction Stop).Source
+          $bison = (Get-Command win_bison.exe -ErrorAction Stop).Source
+          cmake -S . -B build-exporter -G "Visual Studio 17 2022" -A x64 -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_POLICY_DEFAULT_CMP0091=NEW "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DBoost_USE_STATIC_LIBS=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build-exporter --target engine-sim-exporter --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Generer les trois moteurs
+        working-directory: exporter
+        run: |
+          @'
+          from pathlib import Path
+          a=Path("assets")
+          (a/"bmw_demo.mr").write_text('import "engine_sim.mr"\nimport "engines/bmw/M52B28.mr"\npublic node main { set_engine(M52B28()) }\nmain()\n')
+          (a/"v8_demo.mr").write_text('import "engine_sim.mr"\nimport "engines/atg-video-2/07_gm_ls.mr"\nmain()\n')
+          s=(a/"engines/atg-video-2/04_60_degree_v6.mr").read_text()
+          for old,new in [
+              ("Generic 60 deg. V6","Nissan VQ35DE acoustic approximation"),
+              ("stroke(3.48 * units.inch)","stroke(81.4 * units.mm)"),
+              ("bore(3.5 * units.inch)","bore(95.5 * units.mm)"),
+              ("chamber_volume: 67 * units.cc","chamber_volume: 61.3 * units.cc"),
+              ("redline: 5500","redline: 6600"),
+              ("rev_limit: 5600","rev_limit: 6800"),
+              ("lift: 300 * units.thou","lift: 9.5 * units.mm"),
+              ("friction_torque: 20.0","friction_torque: 8.0")]:
+              assert old in s, old
+              s=s.replace(old,new)
+          (a/"vq_demo.mr").write_text(s+"\nmain()\n")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $models = @(
+            @{name="BMW-M52B28"; script="bmw_demo"; rpm=6500},
+            @{name="Nissan-VQ35DE-approx"; script="vq_demo"; rpm=6600},
+            @{name="Chevrolet-GM-LS-5.3"; script="v8_demo"; rpm=6500}
+          )
+          $failed = 0
+          foreach ($m in $models) {
+            $out = "exports/compare/" + $m.name
+            .\build-exporter\Release\engine-sim-exporter.exe --script ("assets/" + $m.script + ".mr") --out $out --duration 8 --rpm $m.rpm --throttle 100 --no-startup --no-ignition-off
+            if ($LASTEXITCODE -ne 0) {
+              if (Test-Path error_log.log) { Get-Content error_log.log }
+              $failed++
+              continue
+            }
+            Move-Item "$out/acceleration.wav" "$out/$($m.name).wav"
+          }
+          if ($failed -gt 0) { throw "$failed modeles non exportes" }
+      - name: Archiver les sons
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trois-moteurs-comparaison
+          path: exporter/exports/compare/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Archiver les erreurs eventuelles
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ary-diagnostic
+          path: |
+            exporter/error_log.log
+            exporter/build-exporter/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
