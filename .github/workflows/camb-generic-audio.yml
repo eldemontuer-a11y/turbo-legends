@@ -29,7 +29,7 @@ jobs:
       - name: Generer les WAV
         env:
           CAMB_API_KEY: ${{ secrets.CAMB_API_KEY }}
-          FAMILY: ${{ inputs.family || 'i4_turbo' }}
+          FAMILY: ${{ inputs.family || 'remaining' }}
         run: |
           python - <<'PY'
           import os, json, time, urllib.request, urllib.error, pathlib, wave
@@ -38,13 +38,13 @@ jobs:
               raise SystemExit("Configurer le secret CAMB_API_KEY avant le lancement.")
           prompts={
               "i4_turbo":"Real car turbo inline-4 exhaust, one slow steady acceleration from idle to redline over 15 seconds, no gear shifts or rev blips.",
-              "i4_atmo":"Realistic naturally aspirated inline-four petrol car, crisp exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
-              "i5_turbo":"Realistic turbo inline-five petrol car, distinctive raspy exhaust, idle to high RPM, close tailpipe, no ambience.",
-              "i6":"Realistic German inline-six petrol car, smooth deep exhaust, idle to high RPM under load, close tailpipe, no ambience.",
-              "v6":"Realistic Japanese V6 petrol sports car, resonant raspy exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
-              "v8":"Realistic American crossplane V8 muscle car, deep burbling exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
-              "v10":"Realistic high-revving V10 supercar, sharp powerful exhaust, smooth idle to high RPM, close tailpipe, no ambience.",
-              "diesel":"Realistic four-cylinder turbo diesel car, deep exhaust rumble, smooth idle to 4500 RPM, close tailpipe, no ambience."
+              "i4_atmo":"Real naturally aspirated four-cylinder sports car exhaust, single slow acceleration from idle to redline, no gear shifts.",
+              "i5_turbo":"Real turbo inline-five sports car exhaust, raspy deep tone, one slow acceleration from idle to redline, no gear shifts.",
+              "i6":"Real German inline-six sports car exhaust, one smooth slow acceleration from idle to redline, no gear shifts.",
+              "v6":"Real Japanese V6 sports car exhaust, one smooth slow acceleration from idle to redline, no gear shifts.",
+              "v8":"Real American crossplane V8 muscle car exhaust, deep burble, one slow acceleration from idle to redline, no gear shifts.",
+              "v10":"Real V10 supercar exhaust, one slow continuous acceleration from idle to redline, no gear shifts.",
+              "diesel":"Real turbo diesel passenger car exhaust, one slow continuous acceleration from idle to 4500 RPM, no gear shifts."
           }
           root="https://client.camb.ai/apis/"
           def req(path,data=None):
@@ -58,12 +58,14 @@ jobs:
           family=os.environ["FAMILY"]
           out=pathlib.Path("sounds");out.mkdir(exist_ok=True)
           for name,prompt in prompts.items():
-              if family not in (name,"all"): continue
+              if family == "remaining":
+                  if name == "i4_turbo": continue
+              elif family not in (name,"all"): continue
               assert len(prompt)<=130
               created=json.loads(req("text-to-sound",{"prompt":prompt,"duration":15,"audio_type":"sound"}))
               task=created["task_id"]
               print(name, "task created",flush=True)
-              deadline=time.monotonic()+180
+              deadline=time.monotonic()+240
               while time.monotonic()<deadline:
                   time.sleep(3)
                   status=json.loads(req("text-to-sound/"+str(task)))
