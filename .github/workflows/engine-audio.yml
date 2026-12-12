@@ -1,0 +1,43 @@
+name: Banc audio Engine Simulator
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/engine-audio.yml'
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Recuperer le simulateur
+        run: git clone --recursive --branch master https://github.com/Talhasarac/engine-sim-sound-exporter.git exporter
+      - name: Installer Flex et Bison
+        run: |
+          choco install winflexbison3 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compiler le moteur audio
+        working-directory: exporter
+        run: |
+          $flex = (Get-Command win_flex.exe -ErrorAction Stop).Source
+          $bison = (Get-Command win_bison.exe -ErrorAction Stop).Source
+          cmake -S . -B build-exporter -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build-exporter --target engine-sim-exporter --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Generer un premier lot audio Subaru EJ25 (test technique)
+        working-directory: exporter
+        run: |
+          .\build-exporter\Release\engine-sim-exporter.exe --out exports\audio-test --duration 3 --rpm 800,2000,4000,6000 --throttle 30,100
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem exports\audio-test -Filter *.wav)
+          if ($files.Count -ne 10) { throw "10 fichiers WAV attendus, trouves: $($files.Count)" }
+          if (!(Test-Path exports\audio-test\unity_audio_manifest.csv)) { throw "Manifest absent" }
+      - name: Recuperer les sons
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-audio-test-EJ25
+          path: exporter/exports/audio-test/
+          if-no-files-found: error
+          retention-days: 7
