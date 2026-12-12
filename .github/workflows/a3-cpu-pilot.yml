@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/a3-cpu-pilot.yml'
+      - 'graphics/cpu/a3_pilot.py'
   workflow_dispatch:
 permissions:
   contents: read
