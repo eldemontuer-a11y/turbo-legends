@@ -1,0 +1,89 @@
+name: Grimvex - test Android 1.8T
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/grimvex-android.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Recuperer application gratuite pour test isole
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p downloads apkset result
+          gh release download --repo EFForg/apkeep --pattern apkeep-x86_64-unknown-linux-gnu --output /tmp/apkeep
+          chmod +x /tmp/apkeep
+          /tmp/apkeep -a com.grimvex.simmoteur -d apk-pure downloads
+          python3 - <<'PY'
+          import pathlib, zipfile, shutil
+          root=pathlib.Path("downloads")
+          files=[p for p in root.rglob("*") if p.is_file()]
+          for p in files:
+              if p.suffix.lower()==".apk":
+                  shutil.copy(p, pathlib.Path("apkset")/p.name)
+              elif p.suffix.lower() in (".xapk",".zip"):
+                  with zipfile.ZipFile(p) as z:
+                      for n in z.namelist():
+                          if n.endswith(".apk"):
+                              with z.open(n) as src, open(pathlib.Path("apkset")/pathlib.Path(n).name,"wb") as dst:
+                                  shutil.copyfileobj(src,dst)
+          assert list(pathlib.Path("apkset").glob("*.apk")), "No APK available"
+          PY
+          sdktools=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          for apk in apkset/*.apk; do "$sdktools" verify --print-certs "$apk"; done | tee result/apk-signatures.txt
+      - name: Autoriser KVM sur runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Creer le script de diagnostic
+        run: |
+          cat > /tmp/inspect-grimvex.sh <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          PKG=com.grimvex.simmoteur
+          adb shell getprop ro.product.cpu.abilist | tee result/abi.txt
+          shopt -s nullglob
+          apks=(apkset/*.apk)
+          if [ "${#apks[@]}" -eq 1 ]; then
+            adb install "${apks[0]}"
+          else
+            adb install-multiple "${apks[@]}"
+          fi
+          adb shell pm path "$PKG" | tee result/package.txt
+          adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$PKG"
+          sleep 12
+          adb exec-out screencap -p > result/01-launch.png
+          adb shell uiautomator dump /sdcard/window.xml || true
+          adb pull /sdcard/window.xml result/01-launch.xml || true
+          adb shell dumpsys activity activities > result/activities.txt
+          sleep 5
+          adb exec-out screencap -p > result/02-menu.png
+          adb shell uiautomator dump /sdcard/window.xml || true
+          adb pull /sdcard/window.xml result/02-menu.xml || true
+          adb logcat -d -t 600 > result/logcat.txt
+          SCRIPT
+          chmod +x /tmp/inspect-grimvex.sh
+      - name: Lancer Grimvex dans Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash /tmp/inspect-grimvex.sh
+      - name: Exporter uniquement les diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimvex-menu-diagnostic
+          path: result/
+          if-no-files-found: ignore
+          retention-days: 7
