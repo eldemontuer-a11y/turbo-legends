@@ -19,12 +19,16 @@ jobs:
         run: |
           choco install winflexbison3 -y --no-progress
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Installer Boost filesystem
+        run: |
+          vcpkg install boost-filesystem:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compiler le moteur audio
         working-directory: exporter
         run: |
           $flex = (Get-Command win_flex.exe -ErrorAction Stop).Source
           $bison = (Get-Command win_bison.exe -ErrorAction Stop).Source
-          cmake -S . -B build-exporter -G "Visual Studio 17 2022" -A x64 -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
+          cmake -S . -B build-exporter -G "Visual Studio 17 2022" -A x64 -DBUILD_APP=OFF -DDISCORD_ENABLED=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static -DBoost_USE_STATIC_LIBS=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "-DFLEX_EXECUTABLE=$flex" "-DBISON_EXECUTABLE=$bison"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build-exporter --target engine-sim-exporter --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -32,13 +36,13 @@ jobs:
         working-directory: exporter
         run: |
           Copy-Item ../audio/ary_18t.mr assets/ary_18t.mr
-          .\build-exporter\Release\engine-sim-exporter.exe --script assets/ary_18t.mr --out exports/ary --duration 4 --rpm 800,1000,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6500 --throttle 30,70,100
+          .\build-exporter\Release\engine-sim-exporter.exe --script assets/ary_18t.mr --out exports/ary --duration 4 --rpm 800,2000,3500,5000,6500 --throttle 70
           if ($LASTEXITCODE -ne 0) {
             if (Test-Path error_log.log) { Get-Content error_log.log }
             exit $LASTEXITCODE
           }
           $files = @(Get-ChildItem exports/ary -Filter *.wav)
-          if ($files.Count -ne 41) { throw "41 WAV attendus, trouves: $($files.Count)" }
+          if ( $files.Count -ne 7) { throw "7 WAV attendus, trouves: $($files.Count)" }
           if (!(Test-Path exports/ary/unity_audio_manifest.csv)) { throw "Manifest absent" }
       - name: Archiver les sons ARY
         uses: actions/upload-artifact@v4
