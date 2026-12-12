@@ -21,7 +21,7 @@ jobs:
         working-directory: lab
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENGINELAB_BUILD_TESTS=OFF -DENGINELAB_ENABLE_WARNINGS_AS_ERRORS=OFF
-          cmake --build build --target EngineLabDesignBench EngineLabOfflineAudioExporter --parallel 2
+          cmake --build build --target EngineLabDesignBench EngineLabOfflineAudioExporter --parallel 4
       - name: Creer les deux moteurs ARY
         working-directory: lab
         run: |
@@ -51,7 +51,7 @@ jobs:
             if build/tools/EngineLabOfflineAudioExporter --engine "ARY-$variant" --catalog-root . --output "renders/$variant" --scenario ary-scenario.json --sample-rate 48000 --format pcm24 --stems --combustion 0 --intake 0 --mechanical 0 --exhaust 1 --convolution 0; then
               cp "renders/$variant/stem_exhaust_dry.wav" "../result/ARY-$variant.wav"
               ffmpeg -hide_banner -loglevel error -i "../result/ARY-$variant.wav" -c:a libmp3lame -b:a 192k "../result/ARY-$variant.mp3"
-              cp "renders/$variant/manifest.json" "../result/ARY-$variant-manifest.json"
+              cp "renders/$variant/render-manifest.json" "../result/ARY-$variant-manifest.json"
             else
               failed=1
             fi
