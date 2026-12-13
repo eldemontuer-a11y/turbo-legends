@@ -29,3 +29,8 @@ jobs:
           set -o pipefail
           ./godot --headless --path 3d --quit-after 120 2>&1 | tee run.log
           if grep -Ei 'SCRIPT ERROR|Parse Error|ERROR:' run.log; then exit 1; fi
+      - name: Check drag timing and traction
+        run: |
+          set -o pipefail
+          ./godot --headless --path 3d --script res://tests/drag_test.gd 2>&1 | tee drag.log
+          if grep -Ei 'SCRIPT ERROR|Parse Error|ERROR:|TEST FAIL' drag.log; then exit 1; fi
