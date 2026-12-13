@@ -1,5 +1,7 @@
 extends Node3D
 const A3Visual = preload("res://a3_visual.gd")
+const VehicleAsset = preload("res://vehicle_asset.gd")
+var using_hd_model := false
 var glass_material: StandardMaterial3D
 var head_material: StandardMaterial3D
 var tail_material: StandardMaterial3D
@@ -142,7 +144,10 @@ func _make_car() -> void:
 	var visual := Node3D.new()
 	body_visual.add_child(visual)
 	visual.position.y = -CG_HEIGHT
-	var materials := A3Visual.build(visual, paint)
+	var materials := VehicleAsset.load_body(visual, paint)
+	using_hd_model = not materials.is_empty()
+	if not using_hd_model:
+		materials = A3Visual.build(visual, paint)
 	glass_material = materials["glass"]
 	head_material = materials["head"]
 	tail_material = materials["tail"]
