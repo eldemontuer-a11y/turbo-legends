@@ -1,0 +1,42 @@
+name: Engine Sim - diagnostic Android isole
+on:
+  push:
+    branches:
+      - engine-sim-android-test
+    paths:
+      - '.github/workflows/engine-sim-android-test.yml'
+permissions: {}
+concurrency:
+  group: engine-sim-android-test
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Activer KVM
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tester Android 15 et la compatibilite ARM64
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
+          disable-animations: true
+          script: |
+            adb shell getprop ro.build.version.release
+            adb shell getprop ro.product.cpu.abilist | tee /tmp/engine-sim-abi.txt
+            adb shell getprop ro.dalvik.vm.native.bridge
+            grep -q arm64-v8a /tmp/engine-sim-abi.txt
+            echo "Android demarre et ABI ARM64 annoncee. Installation APK non testee."
+      - name: Etat du test
+        if: always()
+        run: |
+          echo 'Ce diagnostic ne contient ni APK ni son tiers, et ne modifie aucun fichier du jeu.'
+          echo 'Le ZIP original doit etre fourni par un canal autorise avant le test applicatif.'
