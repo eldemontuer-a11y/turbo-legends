@@ -14,6 +14,20 @@ var touch_hud: Label
 var wheels: Array[Node3D] = []
 var front_hubs: Array[Node3D] = []
 var fingers: Dictionary = {}
+var race_state := 0 # 0 ready, 1 countdown, 2 racing, 3 finished
+const DISTANCES := [200, 400, 1000]
+const ROLL_SPEEDS := [0, 50, 80, 100, 120]
+const START_Z := 2.1 # front bumper crosses the line at z = 0
+var distance_index := 1
+var roll_index := 0
+var countdown := 3.0
+var elapsed := 0.0
+var distance_done := 0.0
+var speed := 0.0
+var shift_left := 0.0
+var trap_speed := 0.0
+var settings_label: Label
+var finish_line: MeshInstance3D
 var heading := 0.0
 var gear := 0
 var rpm := IDLE
@@ -51,6 +65,7 @@ func _ready() -> void:
 	camera.position = car.position + Vector3(0, 3.4, 6.5)
 	camera.look_at(car.position + Vector3.UP)
 	_make_hud()
+	_reset_car()
 
 func _material(color: Color, metallic: float = 0.0, roughness: float = 0.75) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -73,31 +88,24 @@ func _make_track() -> void:
 	var grass := _material(Color(0.23, 0.35, 0.19))
 	var asphalt := _material(Color(0.13, 0.14, 0.16))
 	var line := _material(Color(0.92, 0.91, 0.82))
-	_box(self, Vector3(700, 0.3, 700), Vector3(0, -0.21, 0), grass)
-	# Straight test runway and a 12 m wide oval circuit.
-	_box(self, Vector3(15, 0.08, 270), Vector3(0, -0.035, -85), asphalt)
-	for i in range(32):
-		_box(self, Vector3(0.14, 0.015, 3), Vector3(0, 0.012, 44 - i * 8), line)
-	var points: Array[Vector3] = []
-	for i in range(96):
-		var a := TAU * float(i) / 96.0
-		points.append(Vector3(90.0 + 80.0 * cos(a), 0.0, -65.0 + 130.0 * sin(a)))
-	for i in range(points.size()):
-		var p := points[i]
-		var q := points[(i + 1) % points.size()]
-		var mid := (p + q) * 0.5
-		var segment := _box(self, Vector3(12, 0.07, p.distance_to(q) + 1.0), mid + Vector3(0, -0.03, 0), asphalt)
-		segment.look_at(q + Vector3(0, -0.03, 0), Vector3.UP)
-		var side := (q - p).normalized().cross(Vector3.UP)
-		for s in [-1.0, 1.0]:
-			var edge := _box(self, Vector3(0.15, 0.014, p.distance_to(q) + 0.3), mid + side * 5.7 * s + Vector3(0, 0.012, 0), line)
-			edge.rotation.y = segment.rotation.y
+	var curb := _material(Color(0.50, 0.51, 0.53))
+	_box(self, Vector3(140, 0.3, 1500), Vector3(0, -0.21, -525), grass)
+	_box(self, Vector3(13, 0.08, 1500), Vector3(0, -0.035, -525), asphalt)
+	for side in [-1.0, 1.0]:
+		_box(self, Vector3(0.16, 0.015, 1500), Vector3(side * 6.1, 0.012, -525), line)
+		_box(self, Vector3(0.32, 0.52, 1500), Vector3(side * 6.9, 0.24, -525), curb)
+	for i in range(188):
+		_box(self, Vector3(0.14, 0.015, 3), Vector3(0, 0.012, 220 - i * 8), line)
+	_box(self, Vector3(12, 0.02, 0.35), Vector3(0, 0.022, 0), line)
+	finish_line = _box(self, Vector3(12, 0.025, 0.45), Vector3(0, 0.025, -400), line)
+	for i in range(1, 11):
+		_box(self, Vector3(1.0, 0.02, 0.18), Vector3(-5.3, 0.018, -100.0 * i), line)
 
 func _make_car() -> void:
 	car = CharacterBody3D.new()
 	car.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	add_child(car)
-	car.position = Vector3(0, 0.02, 25)
+	car.position = Vector3(-3.0, 0.02, START_Z)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.72, 1.35, 4.15)
@@ -150,56 +158,133 @@ func _make_hud() -> void:
 	hud.add_theme_font_size_override("font_size", 25)
 	hud.add_theme_color_override("font_outline_color", Color.BLACK)
 	hud.add_theme_constant_override("outline_size", 7)
-	touch_hud = Label.new()
-	layer.add_child(touch_hud)
-	touch_hud.add_theme_font_size_override("font_size", 21)
-	touch_hud.add_theme_color_override("font_outline_color", Color.BLACK)
-	touch_hud.add_theme_constant_override("outline_size", 6)
-	touch_hud.text = "GAUCHE      DROITE                       FREIN       GAZ"
-	touch_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	touch_hud.offset_top = -74
-	touch_hud.offset_bottom = -18
-	touch_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var menu := HBoxContainer.new()
+	layer.add_child(menu)
+	menu.position = Vector2(24, 155)
+	menu.add_theme_constant_override("separation", 10)
+	_add_button(menu, "Distance", _next_distance)
+	_add_button(menu, "Départ", _next_roll)
+	_add_button(menu, "Lancer", _start)
+	_add_button(menu, "Reset", _reset_car)
+	_add_button(menu, "Caméra", _next_camera)
+	_add_button(menu, "Peinture", _next_paint)
+	settings_label = Label.new()
+	layer.add_child(settings_label)
+	settings_label.position = Vector2(24, 225)
+	settings_label.add_theme_font_size_override("font_size", 21)
+	settings_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	settings_label.add_theme_constant_override("outline_size", 6)
+	var bottom := HBoxContainer.new()
+	layer.add_child(bottom)
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_top = -126
+	bottom.offset_bottom = -18
+	for title in ["RAPPORT -", "RAPPORT +", "FREIN", "GAZ"]:
+		var panel := PanelContainer.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bottom.add_child(panel)
+		var label := Label.new()
+		label.text = title
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 26)
+		panel.add_child(label)
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _add_button(parent: HBoxContainer, title: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = title
+	button.custom_minimum_size = Vector2(130, 58)
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 22)
+	parent.add_child(button)
+	button.pressed.connect(action)
+
+func _next_distance() -> void:
+	if race_state == 1 or race_state == 2: return
+	distance_index = (distance_index + 1) % DISTANCES.size()
+	_reset_car()
+
+func _next_roll() -> void:
+	if race_state == 1 or race_state == 2: return
+	roll_index = (roll_index + 1) % ROLL_SPEEDS.size()
+	_reset_car()
+
+func _next_camera() -> void:
+	camera_mode = (camera_mode + 1) % 3
+
+func _next_paint() -> void:
+	paint.albedo_color = Color.from_hsv(randf(), 0.75, 0.7)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			fingers[event.index] = event.position
-			var size := get_viewport().get_visible_rect().size
-			if event.position.y < size.y * 0.22 and event.position.x > size.x * 0.7:
-				camera_mode = (camera_mode + 1) % 2
+			var v := event.position / get_viewport().get_visible_rect().size
+			if v.y > 0.80 and v.x < 0.25: _shift(-1)
+			elif v.y > 0.80 and v.x < 0.50: _shift(1)
 		else:
 			fingers.erase(event.index)
 	elif event is InputEventScreenDrag:
 		fingers[event.index] = event.position
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_C:
-			camera_mode = (camera_mode + 1) % 2
-		if event.physical_keycode == KEY_R:
-			_reset_car()
-		if event.physical_keycode == KEY_P:
-			paint.albedo_color = Color.from_hsv(randf(), 0.75, 0.7)
+		match event.physical_keycode:
+			KEY_C: _next_camera()
+			KEY_R: _reset_car()
+			KEY_P: _next_paint()
+			KEY_SPACE: _start()
+			KEY_M: _next_distance()
+			KEY_L: _next_roll()
+			KEY_E: _shift(1)
+			KEY_Q, KEY_A: _shift(-1)
 
 func _reset_car() -> void:
-	car.position = Vector3(0, 0.02, 25)
+	race_state = 0
+	countdown = 3.0
+	elapsed = 0.0
+	distance_done = 0.0
+	speed = 0.0
+	trap_speed = 0.0
+	shift_left = 0.0
+	car.position = Vector3(-3.0, 0.02, START_Z + float(ROLL_SPEEDS[roll_index]) / 3.6 * 3.0)
 	car.velocity = Vector3.ZERO
-	heading = 0
 	gear = 0
 	rpm = IDLE
+	finish_line.position.z = -float(DISTANCES[distance_index])
 
-func _controls() -> Vector3:
+func _start() -> void:
+	if race_state == 1 or race_state == 2: return
+	_reset_car()
+	race_state = 1
+	speed = float(ROLL_SPEEDS[roll_index]) / 3.6
+	# Select the lowest gear below 5000 RPM for rolling starts.
+	while gear < GEARS.size() - 1 and _coupled_rpm(speed) > 5000.0:
+		gear += 1
+
+func _shift(direction: int) -> void:
+	if race_state != 2 or shift_left > 0.0: return
+	var next_gear := clampi(gear + direction, 0, GEARS.size() - 1)
+	if next_gear == gear: return
+	var next_rpm := speed / WHEEL_RADIUS * 60.0 / TAU * float(GEARS[next_gear]) * FINAL_DRIVE
+	if direction < 0 and next_rpm > REDLINE: return
+	gear = next_gear
+	shift_left = 0.18
+
+func _coupled_rpm(v: float) -> float:
+	return v / WHEEL_RADIUS * 60.0 / TAU * float(GEARS[gear]) * FINAL_DRIVE
+
+func _controls() -> Vector2:
 	var t := 1.0 if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_Z) or Input.is_physical_key_pressed(KEY_UP) else 0.0
 	var b := 1.0 if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) else 0.0
-	var s := float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_Q) or Input.is_physical_key_pressed(KEY_LEFT))
 	var size := get_viewport().get_visible_rect().size
 	for p in fingers.values():
 		var v: Vector2 = p / size
-		if v.y > 0.58:
-			if v.x < 0.19: s -= 1.0
-			elif v.x < 0.40: s += 1.0
-			elif v.x > 0.80: t = 1.0
-			elif v.x > 0.58: b = 1.0
-	return Vector3(clampf(s, -1, 1), t, b)
+		if v.y > 0.80:
+			if v.x >= 0.75: t = 1.0
+			elif v.x >= 0.50: b = 1.0
+	return Vector2(t, b)
 
 func _torque_at(engine_rpm: float) -> float:
 	# Approximate 180 hp turbo curve, not a measured ARY dyno map.
@@ -213,52 +298,84 @@ func _torque_at(engine_rpm: float) -> float:
 	return peak_torque * fraction
 
 func _physics_process(dt: float) -> void:
-	var input := _controls()
-	var forward := Vector3(-sin(heading), 0, -cos(heading))
-	var right := Vector3(cos(heading), 0, -sin(heading))
-	var speed := car.velocity.dot(forward)
-	var lateral := car.velocity.dot(right)
-	var ratio: float = GEARS[gear] * FINAL_DRIVE
-	var wheel_rpm := absf(speed) / WHEEL_RADIUS * 60.0 / TAU
-	rpm = clampf(maxf(wheel_rpm * ratio, IDLE + input.y * 700.0), IDLE, REDLINE)
-	if rpm >= 6100 and gear < GEARS.size() - 1:
-		gear += 1
-	elif rpm < 1700 and gear > 0:
-		gear -= 1
-	ratio = GEARS[gear] * FINAL_DRIVE
-	rpm = clampf(maxf(wheel_rpm * ratio, IDLE + input.y * 700.0), IDLE, REDLINE)
-	var engine_force := _torque_at(rpm) * ratio * 0.88 / WHEEL_RADIUS * input.y
-	if rpm >= REDLINE: engine_force = 0.0
-	# Simplified planar grip, aerodynamic drag and braking.
-	var traction := MASS * 9.81 * 0.78
-	engine_force = minf(engine_force, traction)
-	var drag := 0.40 * speed * absf(speed) + 125.0 * signf(speed)
-	var acceleration := (engine_force - drag) / MASS
-	speed = maxf(0.0, speed + acceleration * dt)
-	speed = move_toward(speed, 0, input.z * 9.0 * dt)
-	var steering_limit := lerpf(0.48, 0.10, clampf(speed / 40.0, 0, 1))
-	steer = move_toward(steer, -input.x * steering_limit, 3.5 * dt)
-	var yaw_rate := speed / WHEELBASE * tan(steer)
-	# Limit yaw by available lateral acceleration, rather than snapping sideways.
-	yaw_rate = clampf(yaw_rate, -8.0 / maxf(speed, 1), 8.0 / maxf(speed, 1))
-	var previous_heading := heading
-	heading += yaw_rate * dt
-	var old_velocity := forward * speed + right * lateral
-	forward = Vector3(-sin(heading), 0, -cos(heading))
-	right = Vector3(cos(heading), 0, -sin(heading))
-	lateral = move_toward(old_velocity.dot(right), 0, 7.0 * dt)
-	car.velocity = forward * maxf(0.0, old_velocity.dot(forward)) + right * lateral
-	car.rotation.y = heading
-	car.move_and_slide()
-	for hub in front_hubs: hub.rotation.y = steer
-	for wheel in wheels: wheel.rotate_x(-speed * dt / WHEEL_RADIUS)
-	if absf(car.position.x) > 320 or absf(car.position.z) > 320: _reset_car()
-	var target := car.position + Vector3(0, 3.2, 0) - forward * 6.5
-	var look_target := car.position + Vector3(0, 0.9, 0) + forward * 2.0
+	var controls := _controls()
+	var throttle := controls.x
+	var brake := controls.y
+	var active_dt := dt
+	var traveled := 0.0
+	if race_state == 0:
+		rpm = move_toward(rpm, IDLE + throttle * (REDLINE - IDLE), dt * 5000.0)
+	elif race_state == 1:
+		var step := minf(dt, countdown)
+		countdown -= step
+		traveled = speed * step
+		car.position.z -= traveled
+		if roll_index == 0:
+			rpm = move_toward(rpm, IDLE + throttle * (REDLINE - IDLE), step * 5000.0)
+		else:
+			rpm = clampf(_coupled_rpm(speed), IDLE, REDLINE)
+		if countdown <= 0.000001:
+			countdown = 0.0
+			car.position.z = START_Z
+			race_state = 2
+			active_dt = maxf(0.0, dt - step)
+		else:
+			active_dt = 0.0
+	if race_state == 2 and active_dt > 0.0:
+		var previous_speed := speed
+		var previous_distance := distance_done
+		var ratio := float(GEARS[gear]) * FINAL_DRIVE
+		var coupled := _coupled_rpm(speed)
+		# Approximate clutch slip on launch, then direct RPM-wheel coupling.
+		var launch_rpm := lerpf(1700.0, 3100.0, throttle)
+		var target_rpm := maxf(coupled, launch_rpm if gear == 0 and throttle > 0.0 else IDLE)
+		rpm = clampf(move_toward(rpm, target_rpm, active_dt * 16000.0), IDLE, REDLINE)
+		var engine_force := _torque_at(rpm) * ratio * 0.88 / WHEEL_RADIUS * throttle
+		if shift_left > 0.0 or coupled >= REDLINE or brake > 0.0:
+			engine_force = 0.0
+		shift_left = maxf(0.0, shift_left - active_dt)
+		engine_force = minf(engine_force, MASS * 9.81 * 0.78)
+		var drag := 0.40 * speed * speed + (125.0 if speed > 0.01 else 0.0)
+		speed = maxf(0.0, speed + ((engine_force - drag) / MASS - brake * 9.0) * active_dt)
+		var step_distance := (previous_speed + speed) * 0.5 * active_dt
+		var finish := float(DISTANCES[distance_index])
+		distance_done += step_distance
+		if distance_done >= finish:
+			var fraction := clampf((finish - previous_distance) / maxf(step_distance, 0.00001), 0.0, 1.0)
+			elapsed += active_dt * fraction
+			trap_speed = lerpf(previous_speed, speed, fraction) * 3.6
+			traveled += finish - previous_distance
+			distance_done = finish
+			speed = trap_speed / 3.6
+			race_state = 3
+		else:
+			elapsed += active_dt
+			traveled += step_distance
+		car.position.z = START_Z - distance_done
+	elif race_state == 3:
+		# Coast and brake in the run-off zone; freeze timing at the finish.
+		var old_speed := speed
+		speed = move_toward(speed, 0.0, (5.0 + brake * 4.0) * dt)
+		var step_distance := (old_speed + speed) * 0.5 * dt
+		car.position.z -= step_distance
+		traveled += step_distance
+		rpm = clampf(_coupled_rpm(speed), IDLE, REDLINE)
+	for wheel in wheels:
+		wheel.rotate_x(-traveled / WHEEL_RADIUS)
+	var target := car.position + Vector3(0, 3.2, 6.5)
+	var look_target := car.position + Vector3(0, 0.9, -2.0)
 	if camera_mode == 1:
-		target = car.position + Vector3(0, 1.55, 0) + forward * 1.65
-		look_target = target + forward * 20.0
-	camera.position = camera.position.lerp(target, 1.0 - exp(-8.0 * dt))
+		target = car.position + Vector3(0, 1.55, -1.65)
+		look_target = target + Vector3(0, 0, -20.0)
+	elif camera_mode == 2:
+		target = car.position + Vector3(6.5, 1.8, 1.0)
+		look_target = car.position + Vector3(0, 0.8, 0)
+	camera.position = camera.position.lerp(target, 1.0 - exp(-10.0 * dt))
 	camera.look_at(look_target, Vector3.UP)
-	var hp := _torque_at(rpm) * rpm * input.y / 7023.5
-	hud.text = "TURBO LEGENDS 3D | PROTOTYPE\nA3 1.8T | %03d km/h | Rapport %d\n%04d tr/min | %.0f ch moteur estimés\nC : caméra / R : reset / P : peinture\nMobile : caméra en haut à droite" % [roundi(car.velocity.length() * 3.6), gear + 1, roundi(rpm), hp]
+	var state_text := "PRÊT — Lancer / Espace"
+	if race_state == 1: state_text = str(ceili(countdown))
+	elif race_state == 2: state_text = "GO | %.3f s | %.1f m" % [elapsed, distance_done]
+	elif race_state == 3: state_text = "ARRIVÉE | %.3f s | %.1f km/h" % [elapsed, trap_speed]
+	hud.text = "TURBO LEGENDS 3D | DRAG\nA3 1.8T | %03d km/h | Rapport %d\n%04d tr/min | %s" % [roundi(speed * 3.6), gear + 1, roundi(rpm), state_text]
+	var mode := "arrêté" if roll_index == 0 else "lancé à %d km/h" % ROLL_SPEEDS[roll_index]
+	settings_label.text = "%d m | Départ %s | E/Q rapports · Z gaz · S frein" % [DISTANCES[distance_index], mode]
