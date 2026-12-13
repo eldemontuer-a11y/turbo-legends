@@ -14,6 +14,19 @@ func _run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
+	var old_glass: Color = game.glass_material.albedo_color
+	var old_paint: Color = game.paint.albedo_color
+	game._next_paint()
+	check(game.glass_material.albedo_color == old_glass, "paint does not modify glass")
+	var new_paint: Color = game.paint.albedo_color
+	game._next_tint()
+	check(game.paint.albedo_color == new_paint, "tint does not modify paint")
+	check(game.glass_material.albedo_color != old_glass, "tint changes glass")
+	game._toggle_lights()
+	check(game.headlights.size() == 2 and game.headlights[0].visible, "headlight beams enabled")
+	game._toggle_lights()
+	check(not game.headlights[0].visible, "headlight beams disabled")
+	check(game.wheels.size() == 4, "four separate wheels")
 	game.test_controls = Vector2(1, 0)
 	var dt := 1.0 / 60.0
 	for d in range(3):
