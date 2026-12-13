@@ -22,7 +22,9 @@ jobs:
           curl --fail --location --retry 2 --max-time 120 -o "$RUNNER_TEMP/apkeep" https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
           echo "badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140  $RUNNER_TEMP/apkeep" | sha256sum -c
           chmod +x "$RUNNER_TEMP/apkeep"
-          "$RUNNER_TEMP/apkeep" -a com.tdynamics.enginesim@1.8.22 -d apk-pure -o 'arch=arm64-v8a' "$RUNNER_TEMP/engine-download"
+          # Third-party source is untrusted: isolated compatibility research only.
+          # Never execute downloaded APKs unless they match the user's original bytes.
+          "$RUNNER_TEMP/apkeep" -a com.tdynamics.enginesim@1.8.22 -d apk-pure -o 'acknowledge_dangers=true,arch=arm64-v8a' "$RUNNER_TEMP/engine-download"
       - name: Comparer les APK aux originaux SHA256 avant installation
         run: |
           python3 - <<'PY'
@@ -50,7 +52,7 @@ jobs:
                       for info in z.infolist():
                           if info.filename.lower().endswith(".apk") and info.file_size < 80_000_000:
                               verify(z.read(info))
-          for name in ("base.apk", "split_config.arm64_v8a.apk"):
+          for name in expected.values():
               if not (out / name).is_file():
                   raise SystemExit("APK original requis absent ou SHA256 different: " + name)
           PY
