@@ -70,7 +70,6 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.83, 0.87, 1.0)
 	env.ambient_light_energy = 0.65
-	env.reflected_light_source = Environment.REFLECTED_SOURCE_SKY
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
