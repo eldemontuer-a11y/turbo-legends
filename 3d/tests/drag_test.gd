@@ -1,0 +1,53 @@
+extends SceneTree
+
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		printerr("TEST FAIL: " + message)
+
+func _run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	game.test_controls = Vector2(1, 0)
+	var dt := 1.0 / 60.0
+	for d in range(3):
+		for rolling in [0, 3]:
+			game.distance_index = d
+			game.roll_index = rolling
+			game._start()
+			for i in range(180):
+				game._physics_process(dt)
+			check(game.race_state == 2, "GO after 3 seconds")
+			check(absf(game.car.position.z - game.START_Z) < 0.02, "bumper at start line")
+			check(absf(game.speed * 3.6 - float(game.ROLL_SPEEDS[rolling])) < 0.02, "correct rolling speed")
+			for i in range(60 * 100):
+				if game.rpm > 6000.0:
+					game._shift(1)
+				game._physics_process(dt)
+				if game.race_state == 3: break
+			check(game.race_state == 3, "race finishes")
+			check(absf(game.distance_done - float(game.DISTANCES[d])) < 0.001, "finish distance")
+			check(game.elapsed > 0.0 and game.trap_speed > 0.0, "valid results")
+			var finish_time: float = game.elapsed
+			game._physics_process(dt)
+			check(game.elapsed == finish_time, "frozen finish time")
+			game._reset_car()
+	game.roll_index = 0
+	game.awd = false
+	game.peak_torque = 535.0
+	game._start()
+	var max_slip := 0.0
+	for i in range(300):
+		game._physics_process(dt)
+		max_slip = maxf(max_slip, game.wheel_slip)
+	check(max_slip > 0.1, "high torque FWD produces wheelspin")
+	game.queue_free()
+	await process_frame
+	print("Drag regression failures: ", failures)
+	quit(0 if failures == 0 else 1)
