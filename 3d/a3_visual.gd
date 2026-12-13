@@ -156,7 +156,7 @@ static func build_wheel(parent: Node3D, side: float, alloy: StandardMaterial3D, 
 	tire.ring_segments = 12
 	var tread := mesh_node(parent,tire,rubber)
 	tread.rotation.z = PI/2.0
-	tread.scale.x = 2.0
+	tread.scale.y = 2.0
 	var rim := TorusMesh.new()
 	rim.inner_radius = 0.181
 	rim.outer_radius = 0.213
