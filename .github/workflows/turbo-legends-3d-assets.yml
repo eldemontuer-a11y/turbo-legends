@@ -2,7 +2,7 @@ name: Turbo Legends 3D asset pipeline
 on:
   push:
     branches: [turbo-legends-3d]
-    paths: ['3d/tools/**', '.github/workflows/turbo-legends-3d-assets.yml']
+    paths: ['3d/tools/**', '3d/assets/**', '.github/workflows/turbo-legends-3d-assets.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y blender
             blender --background --python-exit-code 1 --python 3d/tools/inspect_model.py
+            blender --background --python-exit-code 1 --python 3d/tools/prepare_model.py
           else
             echo "OAuth authorization or permitted model required."
           fi
@@ -34,4 +35,6 @@ jobs:
           path: |
             3d/asset_work/source.json
             3d/asset_work/inventory.json
+            3d/asset_work/preparation.json
+            3d/asset_work/body.glb
           if-no-files-found: warn
