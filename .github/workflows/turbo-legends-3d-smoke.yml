@@ -1,0 +1,31 @@
+name: Turbo Legends 3D smoke test
+on:
+  push:
+    branches: [turbo-legends-3d]
+    paths: ['3d/**', '.github/workflows/turbo-legends-3d-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot:
+    if: github.ref == 'refs/heads/turbo-legends-3d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
+          unzip -q godot.zip
+          mv Godot_v4.4.1-stable_linux.x86_64 godot
+          chmod +x godot
+      - name: Import and parse
+        run: |
+          set -o pipefail
+          ./godot --headless --path 3d --editor --import --quit 2>&1 | tee import.log
+          if grep -Ei 'SCRIPT ERROR|Parse Error|ERROR:' import.log; then exit 1; fi
+      - name: Start scene for 120 frames
+        run: |
+          set -o pipefail
+          ./godot --headless --path 3d --quit-after 120 2>&1 | tee run.log
+          if grep -Ei 'SCRIPT ERROR|Parse Error|ERROR:' run.log; then exit 1; fi
