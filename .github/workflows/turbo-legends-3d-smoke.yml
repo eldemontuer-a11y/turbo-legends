@@ -34,3 +34,15 @@ jobs:
           set -o pipefail
           ./godot --headless --path 3d --script res://tests/drag_test.gd 2>&1 | tee drag.log
           if grep -Ei 'SCRIPT ERROR|Parse Error|ERROR:|TEST FAIL' drag.log; then exit 1; fi
+      - name: Capture actual 3D render
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ./godot --path 3d --rendering-method gl_compatibility --resolution 1280x720 --script res://tests/preview.gd 2>&1 | tee preview.log
+          test -s 3d/preview.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turbo-legends-3d-preview
+          path: 3d/preview.png
+          if-no-files-found: error
