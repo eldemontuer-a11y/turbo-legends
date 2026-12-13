@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Asset = preload("res://vehicle_asset.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -11,6 +12,7 @@ func check(condition: bool, message: String) -> void:
 		printerr("TEST FAIL: " + message)
 
 func _run() -> void:
+	_test_asset_materials()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -64,3 +66,25 @@ func _run() -> void:
 	await process_frame
 	print("Drag regression failures: ", failures)
 	quit(0 if failures == 0 else 1)
+
+func _test_asset_materials() -> void:
+	var model := Node3D.new()
+	var paint := StandardMaterial3D.new()
+	for name_key in ["TL_PAINT","TL_GLASS","TL_HEAD","TL_TAIL","TRIM"]:
+		var part := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		var mat := StandardMaterial3D.new()
+		mat.resource_name = name_key
+		mesh.material = mat
+		part.mesh = mesh
+		model.add_child(part)
+	var groups := Asset.bind_materials(model,paint)
+	check(not groups.is_empty(), "HD asset explicit surface groups")
+	if not groups.is_empty():
+		check(model.get_child(0).get_surface_override_material(0) == paint, "only paint mapped to paint material")
+		check(model.get_child(1).get_surface_override_material(0) == groups["glass"], "glass mapped independently")
+		check(model.get_child(4).get_surface_override_material(0) == null, "trim untouched")
+	var incomplete := Node3D.new()
+	check(Asset.bind_materials(incomplete,paint).is_empty(), "invalid asset rejected")
+	incomplete.free()
+	model.free()
