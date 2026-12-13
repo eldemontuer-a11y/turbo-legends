@@ -1,0 +1,63 @@
+name: Turbo Legends AI A3 CPU pilot
+on:
+  push:
+    branches: [turbo-legends-3d]
+    paths: ['3d/tools/ai_a3_*.py', '.github/workflows/turbo-legends-ai-a3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tl-ai-a3-cpu
+  cancel-in-progress: true
+jobs:
+  reconstruct:
+    if: github.ref == 'refs/heads/turbo-legends-3d'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --no-cache-dir 'numpy<2' pillow==10.1.0 setuptools wheel cmake ninja pybind11
+          python -m pip install --no-cache-dir torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+          git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git "$RUNNER_TEMP/TripoSR"
+          git -C "$RUNNER_TEMP/TripoSR" rev-parse HEAD
+          python -m pip install --no-cache-dir omegaconf==2.3.0 einops==0.7.0 transformers==4.35.0 trimesh==4.0.5 'rembg[cpu]==2.0.61' 'huggingface-hub<1' 'imageio[ffmpeg]' xatlas==0.0.9 moderngl==5.10.0 'numpy<2'
+          CMAKE_BUILD_PARALLEL_LEVEL=2 python -m pip install --no-cache-dir --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
+      - name: Fetch attributed A3 reference
+        run: python 3d/tools/ai_a3_reference.py
+      - name: Reconstruct on CPU
+        run: |
+          set -o pipefail
+          python "$RUNNER_TEMP/TripoSR/run.py" "$GITHUB_WORKSPACE/3d/asset_work/ai_a3/reference_crop.png" --device cpu --mc-resolution 128 --chunk-size 2048 --model-save-format glb --output-dir "$GITHUB_WORKSPACE/3d/asset_work/ai_a3/result" 2>&1 | tee 3d/asset_work/ai_a3/generation.log
+          test -s 3d/asset_work/ai_a3/result/0/mesh.glb
+      - name: Save raw 3D candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: a3-ai-raw-candidate
+          path: |
+            3d/asset_work/ai_a3/ATTRIBUTION.txt
+            3d/asset_work/ai_a3/result/0/mesh.glb
+            3d/asset_work/ai_a3/result/0/input.png
+            3d/asset_work/ai_a3/generation.log
+      - name: Render actual mesh in Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender xvfb libgl1-mesa-dri
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a blender --background --python-exit-code 1 --python 3d/tools/ai_a3_preview.py
+      - name: Upload preview and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: a3-ai-preview
+          path: |
+            3d/asset_work/ai_a3/angle_*.png
+            3d/asset_work/ai_a3/audit.json
+            3d/asset_work/ai_a3/ATTRIBUTION.txt
+          if-no-files-found: error
