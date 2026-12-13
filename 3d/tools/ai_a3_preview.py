@@ -29,6 +29,7 @@ scene.display.shading.show_shadows = True
 scene.display.shading.show_cavity = True
 scene.display.shading.cavity_type = "BOTH"
 scene.display.shading.background_type = "WORLD"
+if scene.world is None: scene.world = bpy.data.worlds.new("PreviewWorld")
 scene.world.color = (0.18,0.18,0.18)
 scene.render.resolution_x = 960
 scene.render.resolution_y = 720
