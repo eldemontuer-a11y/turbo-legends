@@ -1,4 +1,12 @@
 extends Node3D
+const A3Visual = preload("res://a3_visual.gd")
+var glass_material: StandardMaterial3D
+var head_material: StandardMaterial3D
+var tail_material: StandardMaterial3D
+var headlights: Array[SpotLight3D] = []
+var lights_on := false
+var tint_index := 0
+var paint_finish := 0
 # First playable vertical slice. A3-inspired dimensions, placeholder geometry.
 const MASS := 1380.0
 const WHEEL_RADIUS := 0.315
@@ -62,6 +70,7 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.83, 0.87, 1.0)
 	env.ambient_light_energy = 0.65
+	env.reflected_light_source = Environment.REFLECTED_SOURCE_SKY
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
@@ -126,19 +135,30 @@ func _make_car() -> void:
 	car.add_child(collision)
 	collision.position.y = 0.73
 	paint = _material(Color(0.19, 0.38, 0.72), 0.55, 0.22)
-	var glass := _material(Color(0.075, 0.12, 0.17), 0.2, 0.18)
 	var rubber := _material(Color(0.025, 0.025, 0.027))
 	var alloy := _material(Color(0.64, 0.67, 0.70), 0.75, 0.3)
 	body_visual = Node3D.new()
 	car.add_child(body_visual)
 	body_visual.position.y = CG_HEIGHT
-	_box(body_visual, Vector3(1.70, 0.52, 4.10), Vector3(0, 0.64, 0), paint)
-	_box(body_visual, Vector3(1.46, 0.46, 2.03), Vector3(0, 1.08, 0.30), glass)
-	_box(body_visual, Vector3(1.48, 0.09, 1.85), Vector3(0, 1.34, 0.30), paint)
-	_box(body_visual, Vector3(1.47, 0.18, 0.12), Vector3(0, 0.51, -2.05), rubber)
+	var visual := Node3D.new()
+	body_visual.add_child(visual)
+	visual.position.y = -CG_HEIGHT
+	var materials := A3Visual.build(visual, paint)
+	glass_material = materials["glass"]
+	head_material = materials["head"]
+	tail_material = materials["tail"]
 	for side in [-1.0, 1.0]:
-		_box(body_visual, Vector3(0.43, 0.17, 0.07), Vector3(side * 0.59, 0.78, -2.07), _material(Color(0.93, 0.95, 1.0), 0.1, 0.2))
-		_box(body_visual, Vector3(0.40, 0.16, 0.07), Vector3(side * 0.59, 0.78, 2.07), _material(Color(0.75, 0.035, 0.025), 0.1, 0.3))
+		var lamp := SpotLight3D.new()
+		visual.add_child(lamp)
+		lamp.position = Vector3(side * 0.48, 0.68, -2.13)
+		lamp.rotation_degrees.x = -3.0
+		lamp.light_color = Color(0.86, 0.92, 1.0)
+		lamp.light_energy = 3.5
+		lamp.spot_range = 52.0
+		lamp.spot_angle = 24.0
+		lamp.spot_attenuation = 0.65
+		lamp.visible = lights_on
+		headlights.append(lamp)
 		for z in [-WHEELBASE * 0.5, WHEELBASE * 0.5]:
 			var hub := Node3D.new()
 			car.add_child(hub)
@@ -148,12 +168,7 @@ func _make_car() -> void:
 			var spin := Node3D.new()
 			hub.add_child(spin)
 			wheels.append(spin)
-			_cylinder(spin, WHEEL_RADIUS, 0.23, rubber, 0.0)
-			_cylinder(spin, 0.21, 0.24, alloy, 0.0)
-			_box(spin, Vector3(0.245, 0.045, 0.33), Vector3.ZERO, alloy)
-	# Move chassis mesh offsets relative to the center-of-gravity pivot.
-	for mesh in body_visual.get_children():
-		mesh.position.y -= CG_HEIGHT
+			A3Visual.build_wheel(spin, float(side), alloy, rubber)
 	for side in [-1.0, 1.0]:
 		var fx := CPUParticles3D.new()
 		car.add_child(fx)
@@ -217,6 +232,9 @@ func _make_hud() -> void:
 	_add_button(tuning, "Launch ON/OFF", _toggle_launch)
 	_add_button(tuning, "AWD/FWD", _toggle_drive)
 	_add_button(tuning, "Couple +", _next_torque)
+	_add_button(tuning, "Finition", _next_finish)
+	_add_button(tuning, "Vitres", _next_tint)
+	_add_button(tuning, "Phares", _toggle_lights)
 	settings_label = Label.new()
 	layer.add_child(settings_label)
 	settings_label.position = Vector2(24, 225)
@@ -274,6 +292,25 @@ func _next_roll() -> void:
 func _next_camera() -> void:
 	camera_mode = (camera_mode + 1) % 3
 
+func _next_finish() -> void:
+	paint_finish = (paint_finish + 1) % 3
+	paint.metallic = [0.55, 0.05, 0.85][paint_finish]
+	paint.roughness = [0.22, 0.76, 0.12][paint_finish]
+
+func _next_tint() -> void:
+	tint_index = (tint_index + 1) % 3
+	glass_material.albedo_color = [Color(0.075,0.11,0.15), Color(0.16,0.22,0.26), Color(0.018,0.022,0.028)][tint_index]
+
+func _toggle_lights() -> void:
+	lights_on = not lights_on
+	for lamp in headlights:
+		lamp.visible = lights_on
+	head_material.emission_enabled = lights_on
+	head_material.emission = Color(0.74,0.83,1.0)
+	head_material.emission_energy_multiplier = 1.6
+	tail_material.emission_enabled = lights_on
+	tail_material.emission = Color(0.55,0.015,0.02)
+
 func _next_paint() -> void:
 	paint.albedo_color = Color.from_hsv(randf(), 0.75, 0.7)
 
@@ -293,6 +330,9 @@ func _input(event: InputEvent) -> void:
 			KEY_C: _next_camera()
 			KEY_R: _reset_car()
 			KEY_P: _next_paint()
+			KEY_H: _toggle_lights()
+			KEY_T: _next_tint()
+			KEY_F: _next_finish()
 			KEY_SPACE: _start()
 			KEY_M: _next_distance()
 			KEY_L: _next_roll()
