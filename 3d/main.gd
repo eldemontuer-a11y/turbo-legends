@@ -34,6 +34,19 @@ var rpm := IDLE
 var steer := 0.0
 var camera_mode := 0
 var peak_torque := 235.0
+const CG_HEIGHT := 0.53
+const FRONT_WEIGHT := 0.60
+const GRIP := 1.05
+const LAUNCH_RPM := 3500.0
+var awd := true
+var launch_control := true
+var acceleration_filtered := 0.0
+var wheel_slip := 0.0
+var boost := 0.0
+var body_visual: Node3D
+var smoke: Array[CPUParticles3D] = []
+var test_controls := Vector2(-1, -1) # negative means normal player input
+var shift_duration := 0.18
 var paint: StandardMaterial3D
 
 func _ready() -> void:
@@ -116,13 +129,16 @@ func _make_car() -> void:
 	var glass := _material(Color(0.075, 0.12, 0.17), 0.2, 0.18)
 	var rubber := _material(Color(0.025, 0.025, 0.027))
 	var alloy := _material(Color(0.64, 0.67, 0.70), 0.75, 0.3)
-	_box(car, Vector3(1.70, 0.52, 4.10), Vector3(0, 0.64, 0), paint)
-	_box(car, Vector3(1.46, 0.46, 2.03), Vector3(0, 1.08, 0.30), glass)
-	_box(car, Vector3(1.48, 0.09, 1.85), Vector3(0, 1.34, 0.30), paint)
-	_box(car, Vector3(1.47, 0.18, 0.12), Vector3(0, 0.51, -2.05), rubber)
+	body_visual = Node3D.new()
+	car.add_child(body_visual)
+	body_visual.position.y = CG_HEIGHT
+	_box(body_visual, Vector3(1.70, 0.52, 4.10), Vector3(0, 0.64, 0), paint)
+	_box(body_visual, Vector3(1.46, 0.46, 2.03), Vector3(0, 1.08, 0.30), glass)
+	_box(body_visual, Vector3(1.48, 0.09, 1.85), Vector3(0, 1.34, 0.30), paint)
+	_box(body_visual, Vector3(1.47, 0.18, 0.12), Vector3(0, 0.51, -2.05), rubber)
 	for side in [-1.0, 1.0]:
-		_box(car, Vector3(0.43, 0.17, 0.07), Vector3(side * 0.59, 0.78, -2.07), _material(Color(0.93, 0.95, 1.0), 0.1, 0.2))
-		_box(car, Vector3(0.40, 0.16, 0.07), Vector3(side * 0.59, 0.78, 2.07), _material(Color(0.75, 0.035, 0.025), 0.1, 0.3))
+		_box(body_visual, Vector3(0.43, 0.17, 0.07), Vector3(side * 0.59, 0.78, -2.07), _material(Color(0.93, 0.95, 1.0), 0.1, 0.2))
+		_box(body_visual, Vector3(0.40, 0.16, 0.07), Vector3(side * 0.59, 0.78, 2.07), _material(Color(0.75, 0.035, 0.025), 0.1, 0.3))
 		for z in [-WHEELBASE * 0.5, WHEELBASE * 0.5]:
 			var hub := Node3D.new()
 			car.add_child(hub)
@@ -135,6 +151,33 @@ func _make_car() -> void:
 			_cylinder(spin, WHEEL_RADIUS, 0.23, rubber, 0.0)
 			_cylinder(spin, 0.21, 0.24, alloy, 0.0)
 			_box(spin, Vector3(0.245, 0.045, 0.33), Vector3.ZERO, alloy)
+	# Move chassis mesh offsets relative to the center-of-gravity pivot.
+	for mesh in body_visual.get_children():
+		mesh.position.y -= CG_HEIGHT
+	for side in [-1.0, 1.0]:
+		var fx := CPUParticles3D.new()
+		car.add_child(fx)
+		fx.position = Vector3(side * 0.79, 0.12, -WHEELBASE * 0.5)
+		fx.emitting = false
+		fx.amount = 40
+		fx.lifetime = 0.8
+		fx.local_coords = false
+		fx.direction = Vector3(0, 0.6, 1)
+		fx.spread = 45
+		fx.gravity = Vector3(0, 0.3, 0)
+		fx.initial_velocity_min = 0.8
+		fx.initial_velocity_max = 2.0
+		fx.scale_amount_min = 0.7
+		fx.scale_amount_max = 1.4
+		var cloud := SphereMesh.new()
+		cloud.radius = 0.13
+		cloud.height = 0.26
+		var mat := _material(Color(0.75, 0.77, 0.8, 0.27))
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cloud.material = mat
+		fx.mesh = cloud
+		smoke.append(fx)
 
 func _cylinder(parent: Node3D, radius: float, width: float, material: Material, x: float) -> void:
 	var node := MeshInstance3D.new()
@@ -168,6 +211,12 @@ func _make_hud() -> void:
 	_add_button(menu, "Reset", _reset_car)
 	_add_button(menu, "Caméra", _next_camera)
 	_add_button(menu, "Peinture", _next_paint)
+	var tuning := HBoxContainer.new()
+	layer.add_child(tuning)
+	tuning.position = Vector2(24, 268)
+	_add_button(tuning, "Launch ON/OFF", _toggle_launch)
+	_add_button(tuning, "AWD/FWD", _toggle_drive)
+	_add_button(tuning, "Couple +", _next_torque)
 	settings_label = Label.new()
 	layer.add_child(settings_label)
 	settings_label.position = Vector2(24, 225)
@@ -202,6 +251,16 @@ func _add_button(parent: HBoxContainer, title: String, action: Callable) -> void
 	parent.add_child(button)
 	button.pressed.connect(action)
 
+func _toggle_launch() -> void:
+	if race_state == 0 or race_state == 3: launch_control = not launch_control
+
+func _toggle_drive() -> void:
+	if race_state == 0 or race_state == 3: awd = not awd
+
+func _next_torque() -> void:
+	if race_state == 0 or race_state == 3:
+		peak_torque = 235.0 if peak_torque >= 535.0 else peak_torque + 100.0
+
 func _next_distance() -> void:
 	if race_state == 1 or race_state == 2: return
 	distance_index = (distance_index + 1) % DISTANCES.size()
@@ -222,7 +281,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			fingers[event.index] = event.position
-			var v := event.position / get_viewport().get_visible_rect().size
+			var v: Vector2 = event.position / get_viewport().get_visible_rect().size
 			if v.y > 0.80 and v.x < 0.25: _shift(-1)
 			elif v.y > 0.80 and v.x < 0.50: _shift(1)
 		else:
@@ -248,6 +307,11 @@ func _reset_car() -> void:
 	speed = 0.0
 	trap_speed = 0.0
 	shift_left = 0.0
+	acceleration_filtered = 0.0
+	wheel_slip = 0.0
+	boost = 0.0
+	body_visual.rotation.x = 0.0
+	for fx in smoke: fx.emitting = false
 	car.position = Vector3(-3.0, 0.02, START_Z + float(ROLL_SPEEDS[roll_index]) / 3.6 * 3.0)
 	car.velocity = Vector3.ZERO
 	gear = 0
@@ -256,7 +320,9 @@ func _reset_car() -> void:
 
 func _start() -> void:
 	if race_state == 1 or race_state == 2: return
+	var staged_rpm := rpm
 	_reset_car()
+	rpm = staged_rpm
 	race_state = 1
 	speed = float(ROLL_SPEEDS[roll_index]) / 3.6
 	# Select the lowest gear below 5000 RPM for rolling starts.
@@ -270,12 +336,13 @@ func _shift(direction: int) -> void:
 	var next_rpm := speed / WHEEL_RADIUS * 60.0 / TAU * float(GEARS[next_gear]) * FINAL_DRIVE
 	if direction < 0 and next_rpm > REDLINE: return
 	gear = next_gear
-	shift_left = 0.18
+	shift_left = shift_duration
 
 func _coupled_rpm(v: float) -> float:
 	return v / WHEEL_RADIUS * 60.0 / TAU * float(GEARS[gear]) * FINAL_DRIVE
 
 func _controls() -> Vector2:
+	if test_controls.x >= 0.0: return test_controls
 	var t := 1.0 if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_Z) or Input.is_physical_key_pressed(KEY_UP) else 0.0
 	var b := 1.0 if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) else 0.0
 	var size := get_viewport().get_visible_rect().size
@@ -303,15 +370,19 @@ func _physics_process(dt: float) -> void:
 	var brake := controls.y
 	var active_dt := dt
 	var traveled := 0.0
+	var old_speed_frame := speed
+	var rev_limit := LAUNCH_RPM if launch_control and roll_index == 0 else REDLINE
+	var target_boost := throttle * clampf((rpm - 1400.0) / 1600.0, 0.0, 1.0)
+	boost = move_toward(boost, target_boost, dt * (2.5 if target_boost > boost else 5.0))
 	if race_state == 0:
-		rpm = move_toward(rpm, IDLE + throttle * (REDLINE - IDLE), dt * 5000.0)
+		rpm = move_toward(rpm, IDLE + throttle * (rev_limit - IDLE), dt * 5000.0)
 	elif race_state == 1:
 		var step := minf(dt, countdown)
 		countdown -= step
 		traveled = speed * step
 		car.position.z -= traveled
 		if roll_index == 0:
-			rpm = move_toward(rpm, IDLE + throttle * (REDLINE - IDLE), step * 5000.0)
+			rpm = move_toward(rpm, IDLE + throttle * (rev_limit - IDLE), step * 5000.0)
 		else:
 			rpm = clampf(_coupled_rpm(speed), IDLE, REDLINE)
 		if countdown <= 0.000001:
@@ -327,14 +398,23 @@ func _physics_process(dt: float) -> void:
 		var ratio := float(GEARS[gear]) * FINAL_DRIVE
 		var coupled := _coupled_rpm(speed)
 		# Approximate clutch slip on launch, then direct RPM-wheel coupling.
-		var launch_rpm := lerpf(1700.0, 3100.0, throttle)
-		var target_rpm := maxf(coupled, launch_rpm if gear == 0 and throttle > 0.0 else IDLE)
+		var launch_rpm := lerpf(1700.0, LAUNCH_RPM if launch_control else 4200.0, throttle)
+		if gear == 0 and speed < 6.0:
+			launch_rpm = maxf(launch_rpm, rpm - active_dt * 3500.0)
+		var target_rpm := maxf(coupled * (1.0 + wheel_slip), launch_rpm if gear == 0 and throttle > 0.0 else IDLE)
 		rpm = clampf(move_toward(rpm, target_rpm, active_dt * 16000.0), IDLE, REDLINE)
-		var engine_force := _torque_at(rpm) * ratio * 0.88 / WHEEL_RADIUS * throttle
+		var engine_force := _torque_at(rpm) * (0.55 + 0.45 * boost) * ratio * 0.88 / WHEEL_RADIUS * throttle
 		if shift_left > 0.0 or coupled >= REDLINE or brake > 0.0:
 			engine_force = 0.0
 		shift_left = maxf(0.0, shift_left - active_dt)
-		engine_force = minf(engine_force, MASS * 9.81 * 0.78)
+		# Load moves rearwards during acceleration; FWD loses available traction.
+		var front_normal := clampf(MASS * 9.81 * FRONT_WEIGHT - MASS * acceleration_filtered * CG_HEIGHT / WHEELBASE, 0.0, MASS * 9.81)
+		var driven_normal := MASS * 9.81 if awd else front_normal
+		var capacity := GRIP * driven_normal
+		var slip_target := clampf((engine_force - capacity) / maxf(capacity, 1.0), 0.0, 1.5)
+		wheel_slip = move_toward(wheel_slip, slip_target, active_dt * 4.0)
+		var sliding_grip := lerpf(1.0, 0.78, clampf(wheel_slip, 0.0, 1.0))
+		engine_force = minf(engine_force, capacity * sliding_grip)
 		var drag := 0.40 * speed * speed + (125.0 if speed > 0.01 else 0.0)
 		speed = maxf(0.0, speed + ((engine_force - drag) / MASS - brake * 9.0) * active_dt)
 		var step_distance := (previous_speed + speed) * 0.5 * active_dt
@@ -360,8 +440,20 @@ func _physics_process(dt: float) -> void:
 		car.position.z -= step_distance
 		traveled += step_distance
 		rpm = clampf(_coupled_rpm(speed), IDLE, REDLINE)
+	if race_state != 2:
+		wheel_slip = move_toward(wheel_slip, 0.0, dt * 5.0)
+	var measured_accel := (speed - old_speed_frame) / maxf(dt, 0.0001)
+	if race_state == 0 or race_state == 1: measured_accel = 0.0
+	acceleration_filtered = lerpf(acceleration_filtered, measured_accel, 1.0 - exp(-10.0 * dt))
+	# Nose rises under acceleration, dips under braking; wheels remain on the road.
+	var pitch := clampf(acceleration_filtered * 0.006, -0.07, 0.10)
+	body_visual.rotation.x = lerpf(body_visual.rotation.x, pitch, 1.0 - exp(-9.0 * dt))
 	for wheel in wheels:
-		wheel.rotate_x(-traveled / WHEEL_RADIUS)
+		var driven: bool = awd or wheel.get_parent().position.z < 0.0
+		var spin_distance := traveled * (1.0 + wheel_slip if driven else 1.0)
+		wheel.rotate_x(-spin_distance / WHEEL_RADIUS)
+	for fx in smoke:
+		fx.emitting = race_state == 2 and wheel_slip > 0.20 and throttle > 0.0
 	var target := car.position + Vector3(0, 3.2, 6.5)
 	var look_target := car.position + Vector3(0, 0.9, -2.0)
 	if camera_mode == 1:
@@ -378,4 +470,4 @@ func _physics_process(dt: float) -> void:
 	elif race_state == 3: state_text = "ARRIVÉE | %.3f s | %.1f km/h" % [elapsed, trap_speed]
 	hud.text = "TURBO LEGENDS 3D | DRAG\nA3 1.8T | %03d km/h | Rapport %d\n%04d tr/min | %s" % [roundi(speed * 3.6), gear + 1, roundi(rpm), state_text]
 	var mode := "arrêté" if roll_index == 0 else "lancé à %d km/h" % ROLL_SPEEDS[roll_index]
-	settings_label.text = "%d m | Départ %s | E/Q rapports · Z gaz · S frein" % [DISTANCES[distance_index], mode]
+	settings_label.text = "%d m | Départ %s | %s | LC %s | %.0f Nm\nPatinage %.0f %% | Turbo %.0f %%" % [DISTANCES[distance_index], mode, "AWD" if awd else "FWD", "ON" if launch_control else "OFF", peak_torque, wheel_slip * 100.0, boost * 100.0]
