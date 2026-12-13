@@ -1,0 +1,103 @@
+name: ARY - Engine Simulator seamless audio pilot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ary-seamless-audio.yml'
+      - 'audio/ary_18t.mr'
+permissions:
+  contents: read
+concurrency:
+  group: ary-seamless-audio
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned audio generator
+        uses: actions/checkout@v4
+        with:
+          repository: Vangardo/engine-sim-unity-audio
+          ref: 77080ca72765e72123038b916af9950e29793728
+          path: generator
+          persist-credentials: false
+      - name: Build generator
+        shell: pwsh
+        working-directory: generator
+        run: .\Build-Generator.ps1 -CleanConfigure
+      - name: Prepare ARY manifest
+        shell: pwsh
+        working-directory: generator
+        run: |
+          Copy-Item ../audio/ary_18t.mr Presets/ary_18t.mr
+          $manifest = Get-Content engine-banks.json -Raw | ConvertFrom-Json
+          $rpms = @(900) + @(1000..6500 | Where-Object { $_ % 250 -eq 0 })
+          $manifest.rpmPoints = $rpms.Count
+          $manifest.loads = @(0.0, 0.45, 1.0)
+          $manifest.engines = @(@{
+            moduleId = 'audi_ary_18t'
+            displayName = 'Audi ARY 1.8T 20V'
+            preset = 'Presets/ary_18t.mr'
+            entry = 'ary_engine'
+            fallbackIdleRpm = 900
+            idleRpm = 900
+            rpms = $rpms
+          })
+          # The upstream wrapper invokes ary_engine itself; remove standalone main() invocation.
+          $preset = Get-Content Presets/ary_18t.mr -Raw
+          $preset = $preset -replace '(?m)^main\(\)\s*$', ''
+          Set-Content Presets/ary_18t.mr $preset -Encoding utf8NoBOM
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content ary-bank.json -Encoding utf8NoBOM
+      - name: Probe ARY preset
+        shell: pwsh
+        working-directory: generator
+        run: .\Generate-All.ps1 -Manifest ary-bank.json -ProbeOnly
+      - name: Generate raw WAV bank
+        shell: pwsh
+        working-directory: generator
+        run: .\Generate-All.ps1 -Manifest ary-bank.json
+      - name: Validate WAV bank without modifying audio
+        shell: pwsh
+        working-directory: generator
+        run: |
+          @'
+          import json, pathlib, wave, array, math
+          root = pathlib.Path("GeneratedBanks/audi_ary_18t")
+          assert (root / "EngineAudioBank.json").is_file()
+          manifest = json.loads(pathlib.Path("ary-bank.json").read_text(encoding="utf-8-sig"))
+          expected = len(manifest["engines"][0]["rpms"]) * len(manifest["loads"])
+          loops = sorted(root.glob("rpm_*/load_*.wav"))
+          assert len(loops) == expected, (len(loops), expected)
+          paths = loops + [root / "start.wav", root / "shutdown.wav"]
+          report = []
+          for path in paths:
+              with wave.open(str(path), "rb") as wav:
+                  assert (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) == (48000, 1, 2), str(path)
+                  samples = array.array("h", wav.readframes(wav.getnframes()))
+              assert samples and any(samples), str(path)
+              rms = math.sqrt(sum(x*x for x in samples)/len(samples))
+              report.append({"file": str(path.relative_to(root)), "seconds": len(samples)/48000, "rms": rms, "peak": max(abs(x) for x in samples)})
+          (root / "validation.json").write_text(json.dumps(report, indent=2))
+          print(f"Validated {len(loops)} loops and 2 transitions; listening test still required.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload ARY sound pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARY-engine-sim-seamless-WAV
+          path: generator/GeneratedBanks/audi_ary_18t/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARY-seamless-diagnostics
+          path: |
+            generator/ary-bank.json
+            generator/Presets/ary_18t.mr
+            generator/ThirdParty/engine-sim-runtime/error_log.log
+            generator/build/headless/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: warn
