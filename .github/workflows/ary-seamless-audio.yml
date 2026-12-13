@@ -33,7 +33,7 @@ jobs:
         run: |
           Copy-Item ../audio/ary_18t.mr Presets/ary_18t.mr
           $manifest = Get-Content engine-banks.json -Raw | ConvertFrom-Json
-          $rpms = @(900) + @(1000..6500 | Where-Object { $_ % 250 -eq 0 })
+          $rpms = @(900, 3000, 6000)
           $manifest.rpmPoints = $rpms.Count
           $manifest.loads = @(0.0, 0.45, 1.0)
           $manifest.engines = @(@{
@@ -84,6 +84,7 @@ jobs:
           '@ | python -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload ARY sound pack
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ARY-engine-sim-seamless-WAV
