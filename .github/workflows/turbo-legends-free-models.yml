@@ -1,0 +1,20 @@
+name: Turbo Legends free model discovery
+on:
+  push:
+    branches: [turbo-legends-3d]
+    paths: ['3d/tools/free_catalog.py', '.github/workflows/turbo-legends-free-models.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/turbo-legends-3d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 3d/tools/free_catalog.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: free-catalog-audit
+          path: 3d/asset_work/free_catalog.json
