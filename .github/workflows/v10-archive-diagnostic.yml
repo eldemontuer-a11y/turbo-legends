@@ -1,0 +1,79 @@
+name: Carrera GT V10 archive diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/v10-archive-diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch public original
+        run: |
+          python3 -m pip install --user --break-system-packages gdown
+          python3 -m gdown 'https://drive.google.com/uc?export=download&id=1PhzMjocLV5k-GUqdU-WAAvhvAOYP9T14' -O source.archive
+          file source.archive
+      - name: Inspect archive layout and nested banks
+        run: |
+          mkdir -p report
+          command -v 7z || (sudo apt-get update -qq && sudo apt-get install -y p7zip-full)
+          python3 - <<'PY'
+          import zipfile, subprocess, os, json, struct, re, pathlib, tempfile, shutil
+          result={'engine':'V10','banks':[],'archives':[],'rights':'Standalone game reuse unverified'}
+          def bank(name,d):
+              fsbs=[];p=0
+              while True:
+                  p=d.find(b'FSB5',p)
+                  if p<0 or p+60>len(d):break
+                  ver,count,hs,ns,ds,mode=struct.unpack_from('<6I',d,p+4);end=p+60+hs+ns+ds
+                  if ver not in (0,1) or not 0<count<10000 or end>len(d):p+=4;continue
+                  fsbs.append(dict(samples=count,format=mode));p=end
+              result['banks'].append(dict(name=name,bytes=len(d),fsb=fsbs,samples=sum(x['samples'] for x in fsbs)))
+          budget=[1200000000]
+          def audit(path,label,depth=0):
+              if depth>2:return
+              if zipfile.is_zipfile(path):
+                  with zipfile.ZipFile(path) as z:
+                      entries=[(f.filename,f.file_size) for f in z.infolist() if not f.is_dir()]
+                      result['archives'].append({'path':label,'entries':len(entries),'relevant':[x for x in entries if x[0].lower().endswith(('.bank','.zip','.rar','.7z','.wav','.fsb','.ogg'))][:120],'first_entries':entries[:30]})
+                      for name,size in entries:
+                          suffix=pathlib.PurePosixPath(name).suffix.lower()
+                          if suffix not in ('.bank','.zip','.rar','.7z') or size>600000000 or size>budget[0]:continue
+                          budget[0]-=size
+                          if suffix=='.bank':bank(label+'/'+name,z.read(name))
+                          elif depth<2:
+                              with tempfile.NamedTemporaryFile(suffix=suffix) as f:
+                                  with z.open(name) as src:shutil.copyfileobj(src,f)
+                                  f.flush();audit(f.name,label+'/'+name,depth+1)
+              else:
+                  p=subprocess.run(['7z','l','-slt',path],capture_output=True,text=True,errors='replace',timeout=60)
+                  entries=[]
+                  for block in p.stdout.split('\n\n'):
+                      fields=dict(line.split(' = ',1) for line in block.splitlines() if ' = ' in line)
+                      if 'Path' in fields and fields.get('Size','').isdigit():entries.append((fields['Path'],int(fields['Size'])))
+                  result['archives'].append({'path':label,'entries':len(entries),'relevant':[x for x in entries if x[0].lower().endswith(('.bank','.zip','.rar','.7z','.wav','.fsb','.ogg'))][:120],'first_entries':entries[:30],'listing_status':p.returncode,'stderr':p.stderr[:1000]})
+                  for name,size in entries:
+                      suffix=pathlib.PurePosixPath(name).suffix.lower()
+                      if suffix not in ('.bank','.zip','.rar','.7z') or size>600000000 or size>budget[0]:continue
+                      budget[0]-=size
+                      with tempfile.NamedTemporaryFile(suffix=suffix) as f:
+                          r=subprocess.run(['7z','x','-so','-spd',path,name],stdout=f,stderr=subprocess.PIPE,timeout=90)
+                          f.flush()
+                          if r.returncode==0 and os.stat(f.name).st_size==size:
+                              if suffix=='.bank':
+                                  with open(f.name,'rb') as b:bank(label+'/'+name,b.read())
+                              elif depth<2:audit(f.name,label+'/'+name,depth+1)
+          audit('source.archive','source')
+          print(json.dumps(result,ensure_ascii=False))
+          with open('report/V10.json','w') as f:json.dump(result,f,indent=2)
+          if not any(x['samples'] for x in result['banks']):raise SystemExit('No FSB5 bank confirmed')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v10-diagnostic
+          path: report/
+          retention-days: 7
