@@ -1,0 +1,38 @@
+name: ICE Simulator - ARY listening test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ice-ary-test.yml'
+      - 'audio/ice/ary.ice'
+      - 'audio/ice/render.mjs'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Agent00PED/ice-simulator
+          ref: 3e063b42828e75492aad1ce35a5997409b3aa900
+          path: ice-upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Render exhaust preview
+        run: |
+          mkdir -p output
+          cp audio/ice/render.mjs ice-upstream/render-ary.mjs
+          node ice-upstream/render-ary.mjs audio/ice/ary.ice output/ICE_ARY_exhaust.wav
+          ffmpeg -v error -y -i output/ICE_ARY_exhaust.wav -c:a libmp3lame -b:a 192k output/ICE_ARY_exhaust.mp3
+          cp audio/ice/ary.ice output/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ICE-ARY-audio-test
+          path: output/
+          retention-days: 7
