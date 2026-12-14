@@ -1,0 +1,83 @@
+name: W16 public audio audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/w16-audio-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [GTR2, AC]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Fetch public archive
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          if [ "$SOURCE" = AC ]; then
+            python3 -m pip install --user --break-system-packages gdown
+            python3 -m gdown 'https://drive.google.com/uc?export=download&id=1FF1mlOc23nzvZyxzSbTgkYbWFh9MtMQ2' -O source.archive
+          else
+            python3 - <<'PY'
+          import urllib.request,html.parser,urllib.parse,subprocess
+          page='https://www.mediafire.com/file/fy131ixvhinvpzt/GTR2+Bugatti+W16+Sounds.zip/file'
+          class P(html.parser.HTMLParser):
+              url=None
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and a.get('id')=='downloadButton':self.url=a.get('href')
+          p=P()
+          with urllib.request.urlopen(urllib.request.Request(page,headers={'User-Agent':'Mozilla/5.0'}),timeout=30) as f:p.feed(f.read().decode('utf-8','replace'))
+          if not p.url or not (urllib.parse.urlparse(p.url).hostname or '').endswith('.mediafire.com'):raise SystemExit('No public download URL')
+          subprocess.run(['curl','-L','--fail','--max-time','120','--max-filesize','500000000',p.url,'-o','source.archive'],check=True)
+          PY
+          fi
+      - name: Inspect audio inventory
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          mkdir -p report
+          command -v 7z || (sudo apt-get update -qq && sudo apt-get install -y p7zip-full)
+          python3 - <<'PY'
+          import os,zipfile,subprocess,struct,json,re
+          r={'source':os.environ['SOURCE'],'archive_bytes':os.stat('source.archive').st_size,'audio':[],'banks':[],'rights':'unverified'}
+          def inspect(name,d):
+              fsbs=[];p=0
+              while True:
+                  p=d.find(b'FSB5',p)
+                  if p<0 or p+60>len(d):break
+                  ver,n,h,s,z,m=struct.unpack_from('<6I',d,p+4);end=p+60+h+s+z
+                  if ver not in (0,1) or not 0<n<10000 or end>len(d):p+=4;continue
+                  fsbs.append({'samples':n,'format':m});p=end
+              r['banks'].append({'path':name,'bytes':len(d),'fsb':fsbs})
+          if zipfile.is_zipfile('source.archive'):
+              with zipfile.ZipFile('source.archive') as z:
+                  for f in z.infolist():
+                      n=f.filename
+                      if n.lower().endswith(('.wav','.ogg','.aud','.sfx','.mp3')):r['audio'].append({'path':n,'bytes':f.file_size})
+                      if n.lower().endswith('.bank') and f.file_size<=200000000:inspect(n,z.read(f))
+          else:
+              p=subprocess.check_output(['7z','l','-slt','source.archive'],text=True,errors='replace')
+              for block in p.split('\n\n'):
+                  f=dict(l.split(' = ',1) for l in block.splitlines() if ' = ' in l)
+                  n=f.get('Path','');size=int(f.get('Size','0') or 0) if f.get('Size','0').isdigit() else 0
+                  if n.lower().endswith(('.wav','.ogg','.aud','.sfx','.mp3')):r['audio'].append({'path':n,'bytes':size})
+                  if n.lower().endswith('.bank') and 0<size<=200000000:
+                      q=subprocess.run(['7z','x','-so','-spd','source.archive',n],capture_output=True,timeout=60)
+                      if q.returncode==0:inspect(n,q.stdout)
+          print(json.dumps(r))
+          with open('report/'+r['source']+'.json','w') as f:json.dump(r,f,indent=2)
+          if not r['audio'] and not any(b['fsb'] for b in r['banks']):raise SystemExit('No audio confirmed')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W16-${{ matrix.source }}-audit
+          path: report/
+          if-no-files-found: warn
+          retention-days: 7
