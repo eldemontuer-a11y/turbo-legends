@@ -1,0 +1,34 @@
+name: Assetto Corsa SR20DET inspection
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ac-sr20-inspect.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch public attachment and inspect
+        run: |
+          curl -L --fail --max-time 60 --max-filesize 150000000 -A 'Mozilla/5.0' 'https://www.patreon.com/file?h=125884988&m=446669151' -o sr20.zip
+          python3 - <<'PY'
+          import zipfile, struct
+          with zipfile.ZipFile('sr20.zip') as z:
+              for i in z.infolist():
+                  print(i.filename,i.file_size)
+                  if i.filename.lower().endswith('.bank') and i.file_size < 150000000:
+                      data=z.read(i)
+                      pos=data.find(b'FSB5')
+                      if pos>=0 and len(data)>pos+60:
+                          ver,count,headers,names,sz,mode=struct.unpack_from('<6I',data,pos+4)
+                          print('FSB5',ver,'samples',count,'mode',mode)
+                          off=pos+60+headers
+                          if names and 0<count<10000 and off+names<=len(data):
+                              for j in range(count):
+                                  a=struct.unpack_from('<I',data,off+4*j)[0]
+                                  if a<names:
+                                      print('sample',j,data[off+a:off+names].split(b'\x00',1)[0].decode('utf-8','replace'))
+          PY
