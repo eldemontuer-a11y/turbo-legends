@@ -1,0 +1,63 @@
+name: KCMIR0 public FMOD bank audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ac-public-bank-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - engine: RB26DETT
+            url: 'https://www.patreon.com/file?h=103528054&m=303256689'
+          - engine: S58
+            url: 'https://www.patreon.com/file?h=100872166&m=289406992'
+          - engine: M156
+            url: 'https://www.patreon.com/file?h=149787645&m=607629992'
+          - engine: AM11_V12
+            url: 'https://www.patreon.com/file?h=136041209&m=512949908'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Download official public archive
+        env:
+          URL: ${{ matrix.url }}
+        run: curl --fail --location --max-time 180 --max-filesize 1200000000 -A 'Mozilla/5.0' "$URL" -o source.zip
+      - name: Audit original bank and FSB metadata
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p report
+          python3 - <<'PY'
+          import zipfile, struct, json, os, hashlib
+          result={'engine':os.environ['ENGINE'],'download_bytes':os.stat('source.zip').st_size,'banks':[],'rights':'Standalone game reuse unverified'}
+          with zipfile.ZipFile('source.zip') as z:
+              for i in z.infolist():
+                  if i.filename.lower().endswith('.bank') and i.file_size <= 200000000:
+                      data=z.read(i); b={'name':i.filename,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'fsb':[]}
+                      start=0
+                      while True:
+                          p=data.find(b'FSB5',start)
+                          if p<0 or p+60>len(data):break
+                          start=p+4
+                          ver,count,headers,names,sz,mode=struct.unpack_from('<6I',data,p+4)
+                          if ver not in (0,1) or count>100000 or count==0 or p+60+headers+names+sz>len(data):continue
+                          b['fsb'].append({'version':ver,'samples':count,'format_code':mode,'name_table_bytes':names})
+                          start=p+60+headers+names+sz
+                      result['banks'].append(b)
+          print(json.dumps(result,ensure_ascii=False))
+          with open('report/'+os.environ['ENGINE']+'.json','w') as f:json.dump(result,f,indent=2)
+          if not any(b['fsb'] for b in result['banks']):raise SystemExit('No verified FSB5 samples')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.engine }}
+          path: report/
+          retention-days: 7
+          if-no-files-found: warn
