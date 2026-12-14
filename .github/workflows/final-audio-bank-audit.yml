@@ -1,0 +1,87 @@
+name: Final six public sound bank candidates
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/final-audio-bank-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - engine: I3
+            url: 'https://drive.google.com/uc?export=download&id=1lhjMf97va3vq4ec8KwjPTVbg-apwNeq2'
+            type: drive
+          - engine: I5
+            url: 'https://www.patreon.com/file?h=169347614&m=743837233'
+            type: direct
+          - engine: V6_turbo
+            url: 'https://www.patreon.com/file?h=139866446&m=539186238'
+            type: direct
+          - engine: V8_turbo
+            url: 'https://www.patreon.com/file?h=101643403&m=293401228'
+            type: direct
+          - engine: V10
+            url: 'https://drive.google.com/uc?export=download&id=1PhzMjocLV5k-GUqdU-WAAvhvAOYP9T14'
+            type: drive
+          - engine: Flat6
+            url: 'https://www.patreon.com/file?h=102334361&m=297067695'
+            type: direct
+    steps:
+      - name: Download original public archive
+        env:
+          URL: ${{ matrix.url }}
+          TYPE: ${{ matrix.type }}
+        run: |
+          if [ "$TYPE" = drive ]; then
+            python3 -m pip install --user --break-system-packages gdown
+            python3 -m gdown "$URL" -O source.archive
+          else
+            curl --fail --location --max-time 180 --max-filesize 600000000 -A 'Mozilla/5.0' "$URL" -o source.archive
+          fi
+      - name: Inspect FMOD audio only
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p report
+          command -v 7z || (sudo apt-get update -qq && sudo apt-get install -y p7zip-full)
+          python3 - <<'PY'
+          import zipfile, subprocess, os, json, struct, re, pathlib
+          result={'engine':os.environ['ENGINE'],'download_bytes':os.stat('source.archive').st_size,'banks':[],'rights':'Standalone game reuse unverified'}
+          def inspect(name,d):
+              fsbs=[];p=0
+              while True:
+                  p=d.find(b'FSB5',p)
+                  if p<0 or p+60>len(d):break
+                  ver,count,hs,ns,ds,mode=struct.unpack_from('<6I',d,p+4);end=p+60+hs+ns+ds
+                  if ver not in (0,1) or not 0<count<10000 or end>len(d):p+=4;continue
+                  fsbs.append(dict(samples=count,format=mode));p=end
+              result['banks'].append(dict(name=name,bytes=len(d),fsb=fsbs,samples=sum(x['samples'] for x in fsbs)))
+          if zipfile.is_zipfile('source.archive'):
+              with zipfile.ZipFile('source.archive') as z:
+                  for f in z.infolist():
+                      if f.filename.lower().endswith('.bank') and f.file_size<=200000000:inspect(f.filename,z.read(f))
+                  result['guid_events']=[line for f in z.infolist() if f.filename.lower().endswith('guids.txt') and f.file_size<1000000 for line in z.read(f).decode('utf-8','replace').splitlines() if 'engine_ext' in line]
+          else:
+              listing=subprocess.check_output(['7z','l','-slt','source.archive'],text=True,errors='replace')
+              files=[m for m in re.findall(r'^Path = (.+)$',listing,re.M) if m.lower().endswith('.bank')]
+              for name in files[:12]:
+                  p=subprocess.run(['7z','x','-so','source.archive',name],capture_output=True,timeout=60)
+                  if p.returncode==0 and len(p.stdout)<=200000000:inspect(name,p.stdout)
+          print(json.dumps(result,ensure_ascii=False))
+          with open('report/'+os.environ['ENGINE']+'.json','w') as f:json.dump(result,f,indent=2)
+          if not any(x['samples'] for x in result['banks']):raise SystemExit('No FSB5 audio confirmed')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-audit-${{ matrix.engine }}
+          path: report/
+          retention-days: 7
+          if-no-files-found: warn
