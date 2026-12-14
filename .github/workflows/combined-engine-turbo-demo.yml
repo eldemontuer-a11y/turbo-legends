@@ -1,0 +1,58 @@
+name: Combined engine and turbo test assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/combined-engine-turbo-demo.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect exhaust loops and configuration only
+        run: |
+          mkdir -p assets
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,html.parser,zipfile,io,json,re,pathlib,concurrent.futures,os
+          sources={
+            'subaru':'https://www.beamng.com/resources/ej257-2-5l-boxer-subaru-engine-and-transmissions.27740/',
+            'tdi':'https://www.beamng.com/resources/tdi-diesel-engine-pack-for-ibishu-covet.21761/download?version=50809',
+            'm57':'https://www.beamng.com/resources/diesel-m57-engine-for-ibishu-200bx.22136/download?version=38528',
+            'v8':'https://www.beamng.com/resources/american-classic-engines-pack.27526/'}
+          class P(html.parser.HTMLParser):
+              def __init__(self):super().__init__();self.urls=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs).get('href','')
+                  if tag=='a' and re.search(r'/download(?:\?|$)',a):self.urls.append(a)
+          def fetch(u):
+              with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=90) as f:return f.read(300000001)
+          def get(item):
+              name,url=item
+              try:
+                  if '/download?' not in url:
+                      p=P();p.feed(fetch(url).decode('utf-8','replace'));raw=p.urls[0];url=urllib.parse.urljoin(url,'/'+raw if raw.startswith('resources/') else raw)
+                  data=fetch(url);assert len(data)<=300000000
+                  with zipfile.ZipFile(io.BytesIO(data)) as z:
+                      root=pathlib.Path('assets')/name;root.mkdir(exist_ok=True)
+                      chosen=[]
+                      for n in z.namelist():
+                          low=n.lower()
+                          if name=='subaru':match=('ej257_exh' in low and (low.endswith('.wav') or 'stock_ecu.sfxblend2d.json' in low))
+                          elif name=='v8':match=('gm_lt1_exh' in low and low.endswith(('.wav','.json')))
+                          elif name=='m57':match=('exhaust' in low and low.endswith(('.wav','.json')))
+                          else:match=('exhaust' in low and low.endswith(('.wav','.json')))
+                          if match:
+                              p=root/pathlib.PurePosixPath(n).name
+                              if not p.exists():p.write_bytes(z.read(n));chosen.append(p.name)
+                      print(name,len(chosen),chosen)
+                      (root/'source.json').write_text(json.dumps({'source':url,'files':chosen}))
+              except Exception as e:print(name,'FAILED',str(e))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(get,sources.items()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-demo-exhaust-assets
+          path: assets/
+          retention-days: 1
