@@ -1,0 +1,180 @@
+[
+  {
+    "id": "I3_essence",
+    "family": "3 cylindres essence",
+    "files": [
+      "HR12DE-March-K13.oga",
+      "BMW i8 with Fi Exhaust - engine and exhaust sound (YouTube EDCl-C29ojQ).opus"
+    ],
+    "note": "HR12DE atmosphérique ou i8 hybride turbo; moteur EcoBoost non confirmé.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I4_atmo",
+    "family": "4 cylindres atmosphérique",
+    "files": [
+      "Honda S2000 - engine and exhaust sound (YouTube aTd8viYxxnU).opus"
+    ],
+    "note": "F20C plutôt que K20.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I4_turbo",
+    "family": "4 cylindres turbo",
+    "files": [
+      "Audi S1 - engine and exhaust sound (YouTube 2axudw2mPHk).opus",
+      "Mitsubishi Lancer Evolution VI - engine and exhaust sound (YouTube p2UANOqploM).opus"
+    ],
+    "note": "2.0 TFSI ou 4G63T; 1.8T ARY non confirmé.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I4_diesel",
+    "family": "4 cylindres diesel",
+    "files": [
+      "Volkswagen Passat B5 1.9 TDI (remapped, 185 hp) - engine and exhaust sound (YouTube 12P7SQ 48k4).opus"
+    ],
+    "note": "1.9 TDI préparé.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I5_turbo",
+    "family": "5 cylindres turbo",
+    "files": [
+      "Audi RS3 - engine and exhaust sound (YouTube uuEytKIzqeY).opus"
+    ],
+    "note": "2.5 TFSI.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I6_turbo_allemand",
+    "family": "6 cylindres en ligne turbo allemand",
+    "files": [
+      "BMW 335i with Fi Exhaust - engine and exhaust sound (YouTube jDmU48PvOlg).opus",
+      "BMW M2 Competition with Remus exhaust - engine and exhaust sound (YouTube 51 uOnGip4w).opus"
+    ],
+    "note": "335i N54/N55 à confirmer; M2 Competition S55.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I6_turbo_japonais",
+    "family": "6 cylindres en ligne turbo japonais",
+    "files": [
+      "Nissan Skyline GT-R R34 - engine and exhaust sound (YouTube GWgYGT9IM4E).opus",
+      "Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4).opus"
+    ],
+    "note": "RB26 ou Supra 2JZ, version turbo de Supra à confirmer.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "I6_diesel",
+    "family": "6 cylindres en ligne diesel",
+    "files": [
+      "M57.ogg"
+    ],
+    "note": "M57; emplacement micro non documenté.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V6_atmo",
+    "family": "V6 atmosphérique",
+    "files": [
+      "Nissan 350Z - engine and exhaust sound (YouTube zNpHriHrNl0).opus"
+    ],
+    "note": "VQ35.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V6_turbo",
+    "family": "V6 biturbo",
+    "files": [
+      "Nissan GT-R with Fi Exhaust - engine and exhaust sound (YouTube FC-YlgfD7sc).opus"
+    ],
+    "note": "VR38.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V8_US",
+    "family": "V8 américain",
+    "files": [
+      "Chevrolet Corvette C6 Z06 - engine and exhaust sound (YouTube N3I-54kjT7I).opus",
+      "Ford Mustang GT (S550) - engine and exhaust sound (YouTube 2ceiDjGgpI8).opus"
+    ],
+    "note": "LS7 ou Coyote.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V8_EU",
+    "family": "V8 européen atmo",
+    "files": [
+      "Mercedes-Benz SLS AMG.ogg",
+      "Mercedes-Benz C63 with iPE exhaust - engine and exhaust sound (YouTube Y94HruXpYRY).opus"
+    ],
+    "note": "SLS M159; génération C63 à vérifier.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V8_turbo",
+    "family": "V8 biturbo",
+    "files": [
+      "BMW M5 (F10) with modified exhaust - engine and exhaust sound (YouTube dOGXKfXreds).opus"
+    ],
+    "note": "S63.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V10",
+    "family": "V10",
+    "files": [
+      "Lamborghini Gallardo LP560-4 Spyder (2013) - engine and exhaust sound (YouTube xVkDeIOTwRE).opus"
+    ],
+    "note": "5.2 V10.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "V12",
+    "family": "V12",
+    "files": [
+      "Lamborghini Aventador - engine and exhaust sound (YouTube oMKxhIcSmZs).opus"
+    ],
+    "note": "6.5 V12.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "Flat4",
+    "family": "Flat 4",
+    "files": [
+      "Subaru WRX STI with Tomei exhaust - engine and exhaust sound (YouTube t9X874j-g1E).opus"
+    ],
+    "note": "EJ20/EJ25 à confirmer.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "Flat6",
+    "family": "Flat 6",
+    "files": [
+      "Porsche 911 GT3 (997) - engine and exhaust sound (YouTube Eh89UkPfUfA).opus"
+    ],
+    "note": "GT3.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "Rotatif",
+    "family": "Rotatif",
+    "files": [
+      "Mazda RX-7 - engine and exhaust sound (YouTube 4z0y1H2REvE).opus",
+      "Mazda RX-8 - engine and exhaust sound (YouTube u-Lc2Nt3OR8).opus"
+    ],
+    "note": "13B; version RX-7 à confirmer.",
+    "status": "candidate_not_validated"
+  },
+  {
+    "id": "W16",
+    "family": "W16",
+    "files": [
+      "Bugatti Chiron - engine and exhaust sound (YouTube BtBU0O3j ZE).opus"
+    ],
+    "note": "W16 Chiron.",
+    "status": "candidate_not_validated"
+  }
+]
