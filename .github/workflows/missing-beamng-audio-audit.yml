@@ -1,0 +1,49 @@
+name: Missing diesel and rotary sound audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/missing-beamng-audio-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - engine: TDI
+            url: 'https://www.beamng.com/resources/tdi-diesel-engine-pack-for-ibishu-covet.21761/download?version=50809'
+          - engine: M57
+            url: 'https://www.beamng.com/resources/diesel-m57-engine-for-ibishu-200bx.22136/download?version=38528'
+          - engine: RX7
+            url: 'https://www.beamng.com/resources/13b-wankel-rotary-sound-for-the-200bx.2234/download?version=6148'
+    steps:
+      - name: Fetch public mod
+        env:
+          URL: ${{ matrix.url }}
+        run: curl -L --fail --max-time 120 --max-filesize 300000000 -A 'Mozilla/5.0' "$URL" -o source.zip
+      - name: Inspect audio inventory
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p report
+          python3 - <<'PY'
+          import zipfile, json, os, re
+          with zipfile.ZipFile('source.zip') as z:
+              audio=[{'path':i.filename,'bytes':i.file_size} for i in z.infolist() if i.filename.lower().endswith(('.wav','.ogg','.mp3','.flac','.opus','.bank','.fsb'))]
+              blends=[{'path':i.filename,'bytes':i.file_size} for i in z.infolist() if re.search(r'blend',i.filename,re.I) and not i.is_dir()]
+              result={'engine':os.environ['ENGINE'],'archive_bytes':os.stat('source.zip').st_size,'audio_count':len(audio),'exhaust_named_count':sum(bool(re.search(r'exhaust|exh|tailpipe',i['path'],re.I)) for i in audio),'audio':audio,'blends':blends,'provenance':'not verified','reuse_permission':'not verified'}
+              print(json.dumps({**result,'audio':audio[:30],'blends':blends[:20]}))
+              with open('report/'+os.environ['ENGINE']+'.json','w') as f:json.dump(result,f,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.engine }}
+          path: report/
+          if-no-files-found: warn
+          retention-days: 7
