@@ -1,0 +1,29 @@
+name: E36 sound mod download
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/e36-audio-inspect.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Download original mod
+        run: |
+          curl --fail --location --max-time 60 --retry 1 --user-agent 'Mozilla/5.0' 'https://www.beamng.com/resources/etk-i-e36-engine-mod-sound.32871/download?version=58926' -o E36-original.zip
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('E36-original.zip') as z:
+              for i in z.infolist():
+                  if i.filename.lower().endswith(('.wav','.ogg','.mp3','.flac','.jbeam','.json','.txt','.sfxblend2d','.bank','.sfxblend')):
+                      print(i.filename,i.file_size)
+          PY
+      - name: Preserve original archive for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: E36-original-download
+          path: E36-original.zip
+          retention-days: 1
