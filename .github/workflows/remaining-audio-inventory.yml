@@ -52,7 +52,8 @@ jobs:
               with urllib.request.urlopen(urllib.request.Request(page,headers={'User-Agent':'Mozilla/5.0'}),timeout=30) as f:
                   parser=Links();parser.feed(f.read().decode('utf-8','replace'))
               if not parser.links:raise RuntimeError('No public download link found')
-              url=urllib.parse.urljoin(page,parser.links[0])
+              raw=parser.links[0]
+              url=urllib.parse.urljoin(page,('/'+raw) if raw.startswith('resources/') else raw)
               if urllib.parse.urlparse(url).hostname not in ('beamng.com','www.beamng.com'):raise RuntimeError('Unexpected URL')
               result['download']=url
               subprocess.run(['curl','-L','--fail','--max-time','90','--max-filesize','300000000','-A','Mozilla/5.0',url,'-o','source.zip'],check=True)
