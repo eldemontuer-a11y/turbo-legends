@@ -1,0 +1,33 @@
+name: Turbo Legends - engine audio pilot batch
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/engine-audio-batch.yml'
+      - 'audio/beamng_sources.json'
+      - 'audio/scan_engine_audio.py'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy scipy
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Download inspect and render candidates
+        run: python audio/scan_engine_audio.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Engine-audio-inspection
+          path: |
+            audio_scan_output/**/*.json
+            audio_scan_output/**/*.mp3
+          retention-days: 7
+          if-no-files-found: warn
