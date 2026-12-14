@@ -1,0 +1,57 @@
+name: Extra playable exhaust banks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extra-playable-engine-banks.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch indexed samples and original blends
+        run: |
+          mkdir -p assets
+          python3 - <<'PY'
+          import urllib.request,zipfile,io,json,re,pathlib,concurrent.futures
+          sources={
+            'dream':('https://www.beamng.com/resources/dream-engines-pack.31323/download?version=63663',['CJX_EXH','FSI_EXH','RB26DETT_EXH','WR16_STOCK_EXH']),
+            'rotary':('https://www.beamng.com/resources/bx-renesis-rotary-engine-swap.36879/download?version=66671',['YB_smallport_exhaust'])}
+          def get(item):
+              name,(url,targets)=item
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=100) as f:data=f.read(600000001)
+                  assert len(data)<=600000000
+                  with zipfile.ZipFile(io.BytesIO(data)) as z:
+                      files=z.namelist()
+                      for target in targets:
+                          blends=[n for n in files if pathlib.PurePosixPath(n).name.lower()==(target+'.sfxBlend2D.json').lower()]
+                          if not blends:print(target,'no blend');continue
+                          for blend in blends[:1]:
+                              root=pathlib.Path('assets')/target;root.mkdir(exist_ok=True)
+                              raw=z.read(blend);(root/'blend.json').write_bytes(raw)
+                              cfg=json.loads(raw)
+                              refs=set(re.findall(r'[^"\s]+\.(?:wav|ogg)',raw.decode('utf-8'),re.I))
+                              copied=[]
+                              for ref in refs:
+                                  ref=ref.lstrip('/')
+                                  exact=[n for n in files if n.lower()==ref.lower()]
+                                  if not exact:
+                                      exact=[n for n in files if n.lower().endswith('/'+ref.lower())]
+                                  if not exact:
+                                      exact=[n for n in files if pathlib.PurePosixPath(n).name.lower()==pathlib.PurePosixPath(ref).name.lower() and target.lower() in n.lower()]
+                                  if len(exact)==1:
+                                      dest=root/pathlib.PurePosixPath(ref).name
+                                      dest.write_bytes(z.read(exact[0]));copied.append(dest.name)
+                              (root/'source.json').write_text(json.dumps({'source':url,'files':copied}))
+                              print(target,'samples',len(copied),'expected',len(refs))
+              except Exception as e:print(name,'FAILED',str(e))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(get,sources.items()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extra-rpm-banks
+          path: assets/
+          retention-days: 1
