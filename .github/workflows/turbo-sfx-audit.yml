@@ -1,0 +1,64 @@
+name: Turbo SFX candidate audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/turbo-sfx-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Locate public audio previews and verify downloadable media
+        run: |
+          mkdir -p report previews
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, html, re, json, os, hashlib, subprocess
+          sources=[
+              ('spool_bov_real','https://freesound.org/people/EwanPenman11/sounds/659544/','CC0','documented field recording'),
+              ('diesel_whistle_real','https://freesound.org/people/DAVESTALKER/sounds/443322/','CC0','documented field recording'),
+              ('supra_spool_real','https://freesound.org/people/editboy23/sounds/496171/','CC0','documented dyno recording; distortion possible'),
+              ('flutter_petrol_candidate','https://pixabay.com/sound-effects/film-special-effects-turbo-flutter-336362/','Pixabay Content License','provenance not confirmed'),
+              ('flutter_diesel_candidate','https://pixabay.com/sound-effects/city-turbo-flutter-on-a-diesel-345714/','Pixabay Content License','provenance not confirmed'),
+          ]
+          results=[]
+          for name,page,license,origin in sources:
+              r=dict(name=name,page=page,license=license,origin=origin,status='not verified')
+              try:
+                  request=urllib.request.Request(page,headers={'User-Agent':'Mozilla/5.0'})
+                  with urllib.request.urlopen(request,timeout=20) as f:s=html.unescape(f.read(5000000).decode('utf-8','replace')).replace('\\/','/')
+                  urls=re.findall(r'https://[^\s"<>\\]+?\.(?:mp3|ogg|wav)(?:\?[^\s"<>\\]*)?',s,re.I)
+                  if 'freesound.org' in page:
+                      sid=page.rstrip('/').split('/')[-1]
+                      candidates=[u for u in urls if urllib.parse.urlparse(u).hostname=='cdn.freesound.org' and re.search(r'/'+sid+r'__',u)]
+                      candidates.sort(key=lambda u:('hq' not in u,'mp3' not in u))
+                  else:
+                      # Only use a public media preview exposed on the actual source page.
+                      candidates=[u for u in urls if urllib.parse.urlparse(u).hostname=='cdn.pixabay.com' and '/audio/' in u]
+                      candidates=list(dict.fromkeys(candidates))
+                      if len(candidates)!=1:
+                          r['candidate_count']=len(candidates)
+                          raise RuntimeError('No unambiguous single public audio preview')
+                  if not candidates:raise RuntimeError('No public preview found in page')
+                  url=candidates[0];r['preview_url']=url
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':page}),timeout=25) as f:
+                      typ=f.headers.get('Content-Type',''); data=f.read(20000001)
+                  if len(data)>20000000 or len(data)<1000 or not ('audio' in typ or data[:3]==b'ID3' or data[:4] in (b'RIFF',b'OggS')):raise RuntimeError('Unexpected media')
+                  r.update(status='public preview downloaded',bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),content_type=typ)
+                  if license=='CC0':
+                      ext=urllib.parse.urlparse(url).path.rsplit('.',1)[-1]
+                      if ext in ('mp3','ogg','wav'):
+                          with open('previews/'+name+'.'+ext,'wb') as f:f.write(data)
+              except Exception as e:r['error']=str(e)
+              results.append(r);print(json.dumps(r))
+          with open('report/turbo-sources.json','w') as f:json.dump(results,f,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turbo-candidate-report-and-CC0-previews
+          path: |
+            report/
+            previews/
+          retention-days: 7
