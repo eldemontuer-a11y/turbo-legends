@@ -17,7 +17,7 @@ jobs:
           python - <<'PY'
           from remotezip import RemoteZip
           import pathlib
-          u='https://downloads.sonniss.com/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%204of8.zip'
+          u='https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%204of8.zip'
           target='Ferrari_F40_LM_t5_Onbrd_Start_Fast_Drive_Various_Stop_Off_Turbo_Wastegate_DPA4061.wav'
           with RemoteZip(u,timeout=25) as z:
               matches=[x for x in z.infolist() if x.filename.endswith('/'+target) or x.filename==target]
