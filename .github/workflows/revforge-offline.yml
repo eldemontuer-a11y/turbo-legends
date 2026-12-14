@@ -37,7 +37,7 @@ jobs:
           import {loadRevforge} from './index.js';
           const lib=await loadRevforge();
           for(const rate of [44100,48000]) {
-            const voice=lib.createSound({sampleRate:rate,json:{id:'audi_ary_demo',name:'Audi ARY 1.8T',cylinders:4,layout:'inline',displacementCc:1781,boreMm:81,compressionRatio:9.5,redlineRpm:6800,exhaust:'sport',aspiration:'turbo',pops:'light',turboRelease:'flutter',body:'compact',massKg:1350,rimInch:17,drive:'all',boostBar:1.1,turboSize:'small',placement:'front',insulation:'standard',boxKind:'synchro',boxGears:6,boxFamily:'custom',boxRatios:'3.36,2.09,1.47,1.10,0.87,0.72',boxFinal:3.94}});
+            const voice=lib.createSound({sampleRate:rate,json:{id:'audi_ary_demo',name:'Audi ARY 1.8T',description:'Turbo Legends live 1781 cc turbo four-cylinder',cylinders:4,layout:'inline',displacementCc:1781,boreMm:81,compressionRatio:9.5,redlineRpm:6800,exhaust:'sport',aspiration:'turbo',pops:'light',turboRelease:'flutter',body:'compact',massKg:1350,rimInch:17,drive:'all',boostBar:1.1,turboSize:'small',placement:'front',insulation:'standard',boxKind:'synchro',boxGears:6,boxFamily:'custom',boxRatios:'3.36,2.09,1.47,1.10,0.87,0.72',boxFinal:3.94}});
             voice.setListener('pipe');
             let peak=0;
             for(let i=0;i<100;i++){
@@ -79,6 +79,37 @@ jobs:
           PY
           node --check /tmp/revforge-test-0.js
           node --check /tmp/revforge-test-1.js
+      - name: Test offline HTML in Chromium
+        working-directory: upstream/web
+        run: |
+          npm ci
+          npx playwright install chromium
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test';
+          import { resolve } from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          const browser = await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+          try {
+            for(const suffix of ['', '?compat=1']) {
+              const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+              const errors=[];
+              page.on('pageerror', e=>errors.push(e.message));
+              await page.route('http**',r=>r.abort());
+              await page.goto(pathToFileURL(resolve('../../dist/Turbo_Legends_RevForge_Live_V2_OFFLINE.html')).href+suffix);
+              await page.locator('#start').click();
+              await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('RevForge actif'),{},{timeout:20000});
+              await page.locator('#gas').hover();
+              await page.mouse.down();
+              await page.waitForFunction(()=>Number(document.querySelector('#rpm').textContent)>2000);
+              await page.mouse.up();
+              await page.locator('#start').click();
+              await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('arrêté'));
+              if(errors.length)throw Error(errors.join('; '));
+              console.log('Offline browser smoke passed',suffix||'default');
+              await page.close();
+            }
+          } finally { await browser.close(); }
+          JS
       - uses: actions/upload-artifact@v4
         with:
           name: Turbo-Legends-RevForge-Live-V2-OFFLINE
