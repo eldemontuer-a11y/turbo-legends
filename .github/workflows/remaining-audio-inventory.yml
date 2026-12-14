@@ -1,0 +1,72 @@
+name: Remaining engine audio candidate inventory
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/remaining-audio-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - engine: I4_NA
+            page: 'https://www.beamng.com/resources/b18-sound-for-the-80s-pessima.1755/'
+          - engine: V6_NA
+            page: 'https://www.beamng.com/resources/96-pessima-v6-sounds.2074/'
+          - engine: V8_US
+            page: 'https://www.beamng.com/resources/american-classic-engines-pack.27526/'
+          - engine: Flat4
+            page: 'https://www.beamng.com/resources/ej257-2-5l-boxer-subaru-engine-and-transmissions.27740/'
+          - engine: Flat6
+            page: 'https://www.beamng.com/resources/sbr-6-boxer-6-engine.8451/'
+          - engine: W16
+            page: 'https://beamng.com/resources/universal-w16-v16-engines.40304/'
+          - engine: V6_turbo
+            page: 'https://www.beamng.com/resources/toyota-truck-engines.15410/'
+          - engine: I3
+            page: 'https://www.beamng.com/resources/covet-more-engines.3510/'
+    steps:
+      - name: Fetch public resource and inspect inventory
+        env:
+          PAGE: ${{ matrix.page }}
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p report
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, html.parser, json, zipfile, re, os, subprocess, collections
+          page=os.environ['PAGE']; engine=os.environ['ENGINE']
+          class Links(html.parser.HTMLParser):
+              def __init__(self):super().__init__();self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a':
+                      url=dict(attrs).get('href','')
+                      if '/download' in url and re.search(r'download(?:\?|$)',url):self.links.append(url)
+          result={'engine':engine,'source':page,'status':'not verified','reuse_permission':'not verified'}
+          try:
+              with urllib.request.urlopen(urllib.request.Request(page,headers={'User-Agent':'Mozilla/5.0'}),timeout=30) as f:
+                  parser=Links();parser.feed(f.read().decode('utf-8','replace'))
+              if not parser.links:raise RuntimeError('No public download link found')
+              url=urllib.parse.urljoin(page,parser.links[0])
+              if urllib.parse.urlparse(url).hostname not in ('beamng.com','www.beamng.com'):raise RuntimeError('Unexpected URL')
+              result['download']=url
+              subprocess.run(['curl','-L','--fail','--max-time','90','--max-filesize','300000000','-A','Mozilla/5.0',url,'-o','source.zip'],check=True)
+              with zipfile.ZipFile('source.zip') as z:
+                  audio=[{'path':i.filename,'bytes':i.file_size} for i in z.infolist() if i.filename.lower().endswith(('.wav','.ogg','.mp3','.flac','.opus','.bank','.fsb'))]
+                  blends=[i.filename for i in z.infolist() if re.search(r'blend',i.filename,re.I) and not i.is_dir()]
+                  exhaust=[x for x in audio if re.search(r'exhaust|exh|tailpipe',x['path'],re.I)]
+                  result.update(status='inventory verified',audio_count=len(audio),exhaust_count=len(exhaust),audio=audio,blends=blends,archive_bytes=os.stat('source.zip').st_size)
+          except Exception as e:result.update(status='failed',error=str(e))
+          with open('report/'+engine+'.json','w') as f:json.dump(result,f,indent=2)
+          print(json.dumps({**result,'audio':result.get('audio',[])[:20],'blends':result.get('blends',[])[:30]}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory-${{ matrix.engine }}
+          path: report/
+          retention-days: 7
