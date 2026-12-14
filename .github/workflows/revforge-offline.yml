@@ -1,0 +1,87 @@
+name: RevForge - offline Android demo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/revforge-offline.yml'
+      - 'audio/revforge-live-offline.html'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Wasabules/revforge
+          ref: a463a7ac01339c89c8a11cf0db107f93d85b4eca
+          path: upstream
+          persist-credentials: false
+      - run: sudo apt-get install -y ninja-build
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.13
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compile real RevForge library
+        working-directory: upstream
+        run: bash packages/revforge/build.sh
+      - name: Test live audio synthesis
+        working-directory: upstream/packages/revforge
+        run: |
+          npm test
+          node --input-type=module <<'JS'
+          import {loadRevforge} from './index.js';
+          const lib=await loadRevforge();
+          for(const rate of [44100,48000]) {
+            const voice=lib.createSound({sampleRate:rate,json:{id:'audi_ary_demo',name:'Audi ARY 1.8T',cylinders:4,layout:'inline',displacementCc:1781,boreMm:81,compressionRatio:9.5,redlineRpm:6800,exhaust:'sport',aspiration:'turbo',pops:'light',turboRelease:'flutter',body:'compact',massKg:1350,rimInch:17,drive:'all',boostBar:1.1,turboSize:'small',placement:'front',insulation:'standard',boxKind:'synchro',boxGears:6,boxFamily:'custom',boxRatios:'3.36,2.09,1.47,1.10,0.87,0.72',boxFinal:3.94}});
+            voice.setListener('pipe');
+            let peak=0;
+            for(let i=0;i<100;i++){
+              voice.setInput({time:i*1024/rate,rpm:3000,throttle:1,load:1,boost:0.8,gear:2,clutch:1,speedMs:20,wheelSlipMs:0,cut:false});
+              const [l,r]=voice.render(1024);
+              for(const x of l){if(!Number.isFinite(x))throw Error('Non-finite audio');peak=Math.max(peak,Math.abs(x));}
+            }
+            if(!(peak>0.00001))throw Error('Silent engine');
+            console.log('Verified live ARY',rate,peak);
+            voice.destroy();
+          }
+          JS
+      - name: Bundle library and WASM into one offline HTML
+        run: |
+          mkdir -p dist
+          python - <<'PY'
+          import pathlib,base64,re,html
+          p=pathlib.Path
+          root=p('upstream/packages/revforge')
+          src=p('audio/revforge-live-offline.html').read_text()
+          js=(root/'index.js').read_text()
+          js=re.sub(r'^export\s+', '', js, flags=re.M).replace('import.meta.url','location.href')
+          def safe_script(s):
+              return re.sub(r'</script',r'<\\/script',s,flags=re.I)
+          parts={'@@LIBRARY@@':safe_script(js),'@@WORKLET@@':safe_script((root/'worklet.js').read_text()),'@@WASM@@':base64.b64encode((root/'revforge.wasm').read_bytes()).decode(),'@@LICENSE@@':html.escape(p('upstream/LICENSE').read_text())}
+          for k,v in parts.items():
+              assert src.count(k)==1,k
+              src=src.replace(k,v)
+          p('dist/Turbo_Legends_RevForge_Live_V2_OFFLINE.html').write_text(src)
+          print('HTML bytes',len(src.encode()))
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re,pathlib
+          s=pathlib.Path('dist/Turbo_Legends_RevForge_Live_V2_OFFLINE.html').read_text()
+          for i,js in enumerate(re.findall(r'<script>(.*?)</script>',s,re.S)):
+              pathlib.Path(f'/tmp/revforge-test-{i}.js').write_text(js)
+          PY
+          node --check /tmp/revforge-test-0.js
+          node --check /tmp/revforge-test-1.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turbo-Legends-RevForge-Live-V2-OFFLINE
+          path: dist/Turbo_Legends_RevForge_Live_V2_OFFLINE.html
+          if-no-files-found: error
+          retention-days: 7
