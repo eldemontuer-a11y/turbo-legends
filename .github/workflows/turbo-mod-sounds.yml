@@ -1,0 +1,68 @@
+name: Dedicated turbo sound inventory
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/turbo-mod-sounds.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - name: flutter_original
+            url: 'https://www.beamng.com/resources/new-bov-sound.975/download?version=2347'
+          - name: dump_classic
+            url: 'https://www.beamng.com/resources/new-bov-sound-2.990/download?version=2351'
+          - name: quattro_flutter
+            url: 'https://www.beamng.com/resources/quattro-hill-climb-blow-off-valve-6.2221/download?version=5912'
+          - name: hks_t51r
+            url: 'https://www.beamng.com/resources/hks-t51r-turbo-bov.2604/download?version=8814'
+          - name: tdi
+            url: 'https://www.beamng.com/resources/tdi-diesel-engine-pack-for-ibishu-covet.21761/download?version=50809'
+    steps:
+      - name: Fetch creator's public archive
+        env:
+          URL: ${{ matrix.url }}
+        run: curl -L --fail --max-time 120 --max-filesize 300000000 -A 'Mozilla/5.0' "$URL" -o source.zip
+      - name: Verify actual audio and sound configuration
+        env:
+          NAME: ${{ matrix.name }}
+          URL: ${{ matrix.url }}
+        run: |
+          mkdir -p report
+          python3 - <<'PY'
+          import zipfile, json, os, re, wave, io, hashlib
+          result={'name':os.environ['NAME'],'url':os.environ['URL'],'audio':[],'sound_references':[],'reuse':'unverified'}
+          with zipfile.ZipFile('source.zip') as z:
+              for f in z.infolist():
+                  n=f.filename
+                  if n.lower().endswith(('.wav','.ogg','.mp3','.flac','.opus')):
+                      if os.environ['NAME']=='tdi' and not re.search(r'turbo|bov|flutter|bark|wastegate|blow.?off|dump',n,re.I):continue
+                      entry={'path':n,'bytes':f.file_size}
+                      if n.lower().endswith('.wav') and f.file_size<=200000000:
+                          try:
+                              with z.open(f) as a:
+                                  with wave.open(a,'rb') as w:entry.update(rate=w.getframerate(),channels=w.getnchannels(),duration=round(w.getnframes()/w.getframerate(),3))
+                          except Exception as e:entry['wav_error']=str(e)
+                      result['audio'].append(entry)
+                  if n.lower().endswith(('.jbeam','.json','.lua','.sfx','.cs')) and f.file_size<500000:
+                      lines=[line.strip()[:500] for line in z.read(f).decode('utf-8','replace').splitlines() if re.search(r'turbo.*(?:sound|event)|bov|flutter|wastegate.*sound|blow.?off|dump.?valve|turbo_bark',line,re.I)]
+                      if lines:result['sound_references'].append({'file':n,'lines':lines[:20]})
+          result['audio_count']=len(result['audio'])
+          print(json.dumps({**result,'sound_references':result['sound_references'][:8]},ensure_ascii=False))
+          with open('report/'+result['name']+'.json','w') as f:json.dump(result,f,indent=2)
+          if not result['audio']:raise SystemExit('No dedicated audio file')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: turbo-audit-${{ matrix.name }}
+          path: report/
+          retention-days: 7
+          if-no-files-found: warn
