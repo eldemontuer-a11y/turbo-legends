@@ -1,0 +1,107 @@
+name: FMOD exterior event mapping
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ac-event-map.yml'
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - engine: SR20DET
+            url: 'https://www.patreon.com/file?h=125884988&m=446669151'
+          - engine: RB26DETT
+            url: 'https://www.patreon.com/file?h=103528054&m=303256689'
+          - engine: S58
+            url: 'https://www.patreon.com/file?h=100872166&m=289406992'
+          - engine: M156
+            url: 'https://www.patreon.com/file?h=149787645&m=607629992'
+          - engine: AM11_V12
+            url: 'https://www.patreon.com/file?h=136041209&m=512949908'
+    steps:
+      - name: Fetch public archive
+        env:
+          URL: ${{ matrix.url }}
+        run: curl --fail --location --max-time 180 --max-filesize 1200000000 -A 'Mozilla/5.0' "$URL" -o source.zip
+      - name: Trace exterior event metadata (read-only)
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p report
+          python3 - <<'PY'
+          import zipfile, struct, json, os, re, uuid, collections
+          def walk(d,a,b,path=()):
+              while a+8<=b:
+                  k=d[a:a+4]; n=struct.unpack_from('<I',d,a+4)[0]; start=a+8; end=start+n
+                  if end>b:break
+                  if k in (b'RIFF',b'LIST') and n>=4:
+                      yield from walk(d,start+4,end,path+((d[start:start+4].decode('ascii','replace'),a),))
+                  else:yield k,start,end,path
+                  a=end+(n&1)
+          def uid(x):return str(uuid.UUID(bytes_le=x))
+          def fsbs(d):
+              ans=[]; p=0
+              while True:
+                  p=d.find(b'FSB5',p)
+                  if p<0 or p+60>len(d):break
+                  ver,count,hs,ns,ds,mode=struct.unpack_from('<6I',d,p+4)
+                  end=p+60+hs+ns+ds
+                  if ver not in (0,1) or not 0<count<10000 or end>len(d):p+=4;continue
+                  ans.append(dict(offset=p,samples=count,format=mode))
+                  p=end
+              return ans
+          with zipfile.ZipFile('source.zip') as z:
+              for bank in [i for i in z.infolist() if i.filename.lower().endswith('.bank') and i.file_size<200000000]:
+                  d=z.read(bank); prefix=bank.filename.rsplit('/',1)[0]+'/'
+                  gs=[i for i in z.namelist() if i.startswith(prefix) and i.lower().endswith('guids.txt')]
+                  guid={}
+                  for g in gs:
+                      for line in z.read(g).decode('utf-8-sig','replace').splitlines():
+                          m=re.match(r'\{([0-9a-fA-F-]{36})\}\s+(.*)',line)
+                          if m:guid[m[1].lower()]=m[2].strip()
+                  chunks=list(walk(d,0,len(d)))
+                  counts=collections.Counter(k.decode('ascii','replace') for k,a,b,p in chunks)
+                  waves={d[a:a+16]:struct.unpack_from('<H',d,a+22)[0] for k,a,b,p in chunks if k==b'WAV ' and b-a>=24}
+                  singles={d[a:a+16]:d[a+16:a+32] for k,a,b,p in chunks if k==b'WAIB' and b-a>=32}
+                  events=[]
+                  for k,a,b,p in chunks:
+                      if k!=b'EVTB' or b-a<48:continue
+                      ev=d[a:a+16]; timeline=d[a+32:a+48]; name=guid.get(uid(ev),'')
+                      if not re.search(r'engine_(?:ext|int)',name,re.I):continue
+                      # INST chunks beginning with the timeline GUID, plus sibling metadata.
+                      hits=[]; ids=set(); direct=set()
+                      for kk,aa,bb,pp in chunks:
+                          if kk!=b'INST' or bb-aa<16 or d[aa:aa+16]!=timeline:continue
+                          blob=d[aa:bb]
+                          matches=[uid(s) for s in singles if s in blob]
+                          ids.update(uuid.UUID(s).bytes_le for s in matches)
+                          direct.update(w for w in waves if w in blob)
+                          hits.append({'size':len(blob),'single_ids':matches,'metadata_hex':blob[:2048].hex()})
+                      refs={waves[singles[s]] for s in ids if singles[s] in waves}|{waves[w] for w in direct}
+                      # Also report references in the event-specific subtree, when uniquely scoped.
+                      scoped=[]
+                      if p:
+                          for kk,aa,bb,pp in chunks:
+                              if pp[:len(p)]!=p or bb-aa>1000000:continue
+                              blob=d[aa:bb]
+                              local={waves[v] for s,v in singles.items() if v in waves and s in blob}|{waves[w] for w in waves if w in blob}
+                              if local:scoped.append({'chunk':kk.decode('ascii','replace'),'indices':sorted(local)})
+                      events.append({'name':name,'guid':uid(ev),'timeline':uid(timeline),'direct_candidate_indices_zero_based':sorted(refs),'instrument_records':hits,'subtree_candidates':scoped[:100]})
+                  result={'engine':os.environ['ENGINE'],'bank':bank.filename,'fsb':fsbs(d),'chunk_counts':dict(counts),'wave_refs':len(waves),'single_refs':len(singles),'events':events,'available_engine_guid_paths':[x for x in guid.values() if 'engine_' in x.lower()],'status':'metadata candidates only; RPM, load and exhaust-only mapping not validated'}
+                  print(json.dumps({**result,'events':[{'name':e['name'],'indices':e['direct_candidate_indices_zero_based'],'instruments':len(e['instrument_records']),'subtree_candidates':len(e['subtree_candidates'])} for e in events]},ensure_ascii=False))
+                  with open('report/'+os.environ['ENGINE']+'.json','w') as f:json.dump(result,f,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: event-map-${{ matrix.engine }}
+          path: report/
+          retention-days: 7
+          if-no-files-found: warn
