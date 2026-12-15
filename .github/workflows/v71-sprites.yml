@@ -1,0 +1,60 @@
+name: Turbo Legends V7.1 - sprites drafts
+on:
+  push:
+    branches: [v71-sprites-150]
+    paths:
+      - 'graphics/v71/**'
+      - '.github/workflows/v71-sprites.yml'
+permissions:
+  contents: read
+concurrency:
+  group: v71-sprites-drafts
+  cancel-in-progress: false
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy<3' 'scipy<2' 'Pillow<13'
+      - name: Validate catalogue and process available sheets
+        run: |
+          python -m py_compile graphics/v71/split.py
+          python - <<'PY'
+          import json, pathlib, sys
+          from collections import Counter
+          sys.path.insert(0,'graphics/v71')
+          from split import process
+          base=pathlib.Path('graphics/v71')
+          batches=json.loads((base/'catalogue.json').read_text())
+          cars=[c for b in batches for c in b['cars']]
+          assert len(batches)==14 and all(len(b['cars'])==5 for b in batches)
+          assert len(cars)==len({c['id'] for c in cars})==70
+          assert Counter(c['region'] for c in cars)=={'Europe':12,'USA':37,'JDM':21}
+          out=pathlib.Path('drafts');out.mkdir(exist_ok=True)
+          report=[]
+          for b in batches:
+              stem='lot_%02d'%b['batch']
+              sheet=base/'sheets'/(stem+'.png')
+              if not sheet.exists():
+                  report.append({'lot':b['batch'],'status':'waiting_for_sheet'})
+                  continue
+              try:
+                  process(sheet,b['cars'],out/stem)
+                  report.append({'lot':b['batch'],'status':'draft_needs_visual_review'})
+              except Exception as exc:
+                  report.append({'lot':b['batch'],'status':'failed','error':str(exc)})
+          (out/'report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          if any(r['status']=='failed' for r in report):sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v71-sprites-drafts
+          path: drafts/
+          if-no-files-found: warn
+          retention-days: 7
