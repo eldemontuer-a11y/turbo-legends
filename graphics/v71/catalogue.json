@@ -1,0 +1,422 @@
+[
+  {
+    "batch": 1,
+    "cars": [
+      {
+        "id": "eu_81",
+        "model": "Peugeot 205 GTI",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_82",
+        "model": "Dodge Neon SRT-4",
+        "region": "USA"
+      },
+      {
+        "id": "eu_83",
+        "model": "Chevrolet Corvette C7 ZR1",
+        "region": "USA"
+      },
+      {
+        "id": "eu_84",
+        "model": "Ford Mustang Shelby GT500 (2013)",
+        "region": "USA"
+      },
+      {
+        "id": "eu_85",
+        "model": "Nissan GT-R R35",
+        "region": "JDM"
+      }
+    ]
+  },
+  {
+    "batch": 2,
+    "cars": [
+      {
+        "id": "eu_86",
+        "model": "Chevrolet Corvette C7 Stingray",
+        "region": "USA"
+      },
+      {
+        "id": "eu_87",
+        "model": "Chevrolet Corvette C8 Stingray",
+        "region": "USA"
+      },
+      {
+        "id": "eu_88",
+        "model": "Chevrolet Camaro ZL1 VI",
+        "region": "USA"
+      },
+      {
+        "id": "eu_89",
+        "model": "Honda CR-X SiR EF8",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_90",
+        "model": "Honda Civic Type R FN2",
+        "region": "JDM"
+      }
+    ]
+  },
+  {
+    "batch": 3,
+    "cars": [
+      {
+        "id": "eu_91",
+        "model": "Renault 5 GT Turbo",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_92",
+        "model": "Chevrolet Camaro Z28 1969",
+        "region": "USA"
+      },
+      {
+        "id": "eu_93",
+        "model": "Chevrolet Camaro IROC-Z 1987",
+        "region": "USA"
+      },
+      {
+        "id": "eu_94",
+        "model": "Chevrolet Nova SS 1970",
+        "region": "USA"
+      },
+      {
+        "id": "eu_95",
+        "model": "Honda Civic Type R FK8",
+        "region": "JDM"
+      }
+    ]
+  },
+  {
+    "batch": 4,
+    "cars": [
+      {
+        "id": "eu_96",
+        "model": "Honda Civic Type R FL5",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_97",
+        "model": "Renault Twingo II RS",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_98",
+        "model": "Chevrolet Impala SS 1996",
+        "region": "USA"
+      },
+      {
+        "id": "eu_99",
+        "model": "Chevrolet El Camino SS 1970",
+        "region": "USA"
+      },
+      {
+        "id": "eu_100",
+        "model": "Chevrolet Monte Carlo SS 1987",
+        "region": "USA"
+      }
+    ]
+  },
+  {
+    "batch": 5,
+    "cars": [
+      {
+        "id": "eu_101",
+        "model": "Honda Integra Type R DC5",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_102",
+        "model": "Honda Prelude BB6",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_103",
+        "model": "Peugeot 309 GTI 16",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_104",
+        "model": "Chevrolet Cobalt SS Turbo",
+        "region": "USA"
+      },
+      {
+        "id": "eu_105",
+        "model": "Chevrolet HHR SS",
+        "region": "USA"
+      }
+    ]
+  },
+  {
+    "batch": 6,
+    "cars": [
+      {
+        "id": "eu_106",
+        "model": "Chevrolet Silverado 1500 SS 2003",
+        "region": "USA"
+      },
+      {
+        "id": "eu_107",
+        "model": "Toyota Supra A90",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_108",
+        "model": "Toyota GR Yaris",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_109",
+        "model": "Peugeot 208 GTi",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_110",
+        "model": "GMC Syclone",
+        "region": "USA"
+      }
+    ]
+  },
+  {
+    "batch": 7,
+    "cars": [
+      {
+        "id": "eu_111",
+        "model": "GMC Typhoon",
+        "region": "USA"
+      },
+      {
+        "id": "eu_112",
+        "model": "Pontiac GTO 2005",
+        "region": "USA"
+      },
+      {
+        "id": "eu_113",
+        "model": "Toyota GR Corolla",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_114",
+        "model": "Toyota Starlet Glanza V",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_115",
+        "model": "Citroën AX GTI",
+        "region": "Europe"
+      }
+    ]
+  },
+  {
+    "batch": 8,
+    "cars": [
+      {
+        "id": "eu_116",
+        "model": "Pontiac G8 GXP",
+        "region": "USA"
+      },
+      {
+        "id": "eu_117",
+        "model": "Pontiac Solstice GXP",
+        "region": "USA"
+      },
+      {
+        "id": "eu_118",
+        "model": "Pontiac Fiero GT",
+        "region": "USA"
+      },
+      {
+        "id": "eu_119",
+        "model": "Toyota AE86 Trueno",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_120",
+        "model": "Toyota Mark II JZX90",
+        "region": "JDM"
+      }
+    ]
+  },
+  {
+    "batch": 9,
+    "cars": [
+      {
+        "id": "eu_121",
+        "model": "Fiat Coupé 20V Turbo",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_122",
+        "model": "Buick Grand National GNX",
+        "region": "USA"
+      },
+      {
+        "id": "eu_123",
+        "model": "Cadillac CTS-V II",
+        "region": "USA"
+      },
+      {
+        "id": "eu_124",
+        "model": "Cadillac ATS-V",
+        "region": "USA"
+      },
+      {
+        "id": "eu_125",
+        "model": "Nissan Pulsar GTI-R RNN14",
+        "region": "JDM"
+      }
+    ]
+  },
+  {
+    "batch": 10,
+    "cars": [
+      {
+        "id": "eu_126",
+        "model": "Nissan 370Z Z34",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_127",
+        "model": "Alfa Romeo 147 GTA",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_128",
+        "model": "Cadillac CT5-V Blackwing",
+        "region": "USA"
+      },
+      {
+        "id": "eu_129",
+        "model": "Ford Mustang Boss 302 1969",
+        "region": "USA"
+      },
+      {
+        "id": "eu_130",
+        "model": "Ford Mustang Mach 1 2003",
+        "region": "USA"
+      }
+    ]
+  },
+  {
+    "batch": 11,
+    "cars": [
+      {
+        "id": "eu_131",
+        "model": "Nissan Fairlady Z RZ34",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_132",
+        "model": "Mazda MX-5 ND",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_133",
+        "model": "Lancia Delta HF Integrale Evoluzione",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_134",
+        "model": "Ford Mustang GT 2024",
+        "region": "USA"
+      },
+      {
+        "id": "eu_135",
+        "model": "Ford GT 2005",
+        "region": "USA"
+      }
+    ]
+  },
+  {
+    "batch": 12,
+    "cars": [
+      {
+        "id": "eu_136",
+        "model": "Ford F-150 SVT Lightning 2003",
+        "region": "USA"
+      },
+      {
+        "id": "eu_137",
+        "model": "Mazda Mazdaspeed3 BK",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_138",
+        "model": "Mitsubishi Lancer Evolution VI",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_139",
+        "model": "Audi RS4 B5",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_140",
+        "model": "Ford Taurus SHO 2010",
+        "region": "USA"
+      }
+    ]
+  },
+  {
+    "batch": 13,
+    "cars": [
+      {
+        "id": "eu_141",
+        "model": "Dodge Dart Swinger 340 1970",
+        "region": "USA"
+      },
+      {
+        "id": "eu_142",
+        "model": "Dodge Charger R/T 1969",
+        "region": "USA"
+      },
+      {
+        "id": "eu_143",
+        "model": "Subaru Impreza WRX STI GC8",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_144",
+        "model": "Suzuki Cappuccino",
+        "region": "JDM"
+      },
+      {
+        "id": "eu_145",
+        "model": "BMW M2 F87 Competition",
+        "region": "Europe"
+      }
+    ]
+  },
+  {
+    "batch": 14,
+    "cars": [
+      {
+        "id": "eu_146",
+        "model": "Dodge Ram SRT-10",
+        "region": "USA"
+      },
+      {
+        "id": "eu_147",
+        "model": "Dodge Magnum SRT8",
+        "region": "USA"
+      },
+      {
+        "id": "eu_148",
+        "model": "Dodge Viper ACR 2016",
+        "region": "USA"
+      },
+      {
+        "id": "eu_149",
+        "model": "Mercedes-Benz 190E 2.5-16 Evolution II",
+        "region": "Europe"
+      },
+      {
+        "id": "eu_150",
+        "model": "Plymouth Barracuda Hemi 1970",
+        "region": "USA"
+      }
+    ]
+  }
+]
