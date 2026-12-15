@@ -181,7 +181,7 @@ def render(k,links,out,res,samples,save_blend):
     light('Fill',(-4,-2,3),900,(.9,.95,1),3)
     scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.025,.035,.055,1)
     scene.world.node_tree.nodes['Background'].inputs[1].default_value=.35
-    scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=samples;scene.cycles.use_denoising=True
+    scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=max(samples,64);scene.cycles.use_denoising=False
     scene.render.resolution_x=res;scene.render.resolution_y=int(res/1.5);scene.render.resolution_percentage=100
     scene.render.image_settings.file_format='PNG'
     ident=re.sub(r'[^a-zA-Z0-9]+','-',ref).strip('-')+'-'+hashlib.sha256(json.dumps(k,ensure_ascii=False).encode()).hexdigest()[:10]
