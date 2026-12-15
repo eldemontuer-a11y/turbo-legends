@@ -1,0 +1,3638 @@
+{
+  "source": "Turbo_Legends_V7_TEST_06.html",
+  "statut": "Plan de production visuelle, pas une modification du jeu. Données du catalogue non vérifiées chez les constructeurs.",
+  "voitures": [
+    {
+      "id": "eu_01",
+      "voiture": "Audi A3 8L 1.8T quattro 180 (2001)",
+      "origine": {
+        "cle": "stock",
+        "designation": "ARY",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.8,
+        "aspiration_catalogue": "turbo",
+        "carburant": "essence",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "BAM",
+          "designation": "BAM",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.8,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 4500,
+          "note": ""
+        },
+        {
+          "cle": "13",
+          "designation": "BFH",
+          "architecture_catalogue": "VR6",
+          "cylindree_l_catalogue": 3.2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "VR6 atmo essence",
+          "prix_catalogue": 8500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_02",
+      "voiture": "BMW M3 E46 Coupé (2003)",
+      "origine": {
+        "cle": "stock",
+        "designation": "S54B32",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 3.2,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "9",
+          "designation": "2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 3,
+          "aspiration_catalogue": "biturbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo essence",
+          "prix_catalogue": 14500,
+          "note": ""
+        },
+        {
+          "cle": "15",
+          "designation": "LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 16000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_03",
+      "voiture": "Peugeot 106 S16 (1998)",
+      "origine": {
+        "cle": "stock",
+        "designation": "TU5J4",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.6,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "TU5JP4",
+          "designation": "TU5JP4",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.6,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 2300,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_04",
+      "voiture": "Renault Clio II",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.2 8V · D7F",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.149,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m4_1",
+          "designation": "1.2 16V · D4F",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.149,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 700,
+          "note": ""
+        },
+        {
+          "cle": "m4_2",
+          "designation": "1.4 16V · K4J",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.39,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1250,
+          "note": ""
+        },
+        {
+          "cle": "m4_3",
+          "designation": "1.5 dCi · K9K",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.461,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 1150,
+          "note": ""
+        },
+        {
+          "cle": "m4_4",
+          "designation": "1.5 dCi 100 · K9K",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.461,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2200,
+          "note": ""
+        },
+        {
+          "cle": "m4_5",
+          "designation": "1.6 16V · K4M",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.598,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 2000,
+          "note": ""
+        },
+        {
+          "cle": "RS172",
+          "designation": "RS 2.0 16V · F4R 730",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4600,
+          "note": ""
+        },
+        {
+          "cle": "m4_7",
+          "designation": "RS 182 · F4R 738",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5500,
+          "note": ""
+        },
+        {
+          "cle": "F4RT",
+          "designation": "F4Rt 774 · Mégane RS",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 7800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_05",
+      "voiture": "Honda Civic Type R EP3 (2002)",
+      "origine": {
+        "cle": "stock",
+        "designation": "K20A2",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 2,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "K24",
+          "designation": "K24A2",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.4,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_06",
+      "voiture": "Honda Integra Type R DC2 (1998)",
+      "origine": {
+        "cle": "stock",
+        "designation": "B18C6",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.8,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "5",
+          "designation": "K20A2",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 6500,
+          "note": ""
+        },
+        {
+          "cle": "K24",
+          "designation": "K24A2",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.4,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 7700,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_07",
+      "voiture": "Nissan 200SX S14a (1998)",
+      "origine": {
+        "cle": "stock",
+        "designation": "SR20DET",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 2,
+        "aspiration_catalogue": "turbo",
+        "carburant": "essence",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "JZ1",
+          "designation": "1JZ-GTE VVT-i",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.5,
+          "aspiration_catalogue": "biturbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 mono-turbo essence",
+          "prix_catalogue": 9500,
+          "note": "Champ aspiration hérité du 2JZ dans le code ; le profil audio du swap impose single. Vue proposée mono-turbo."
+        },
+        {
+          "cle": "9",
+          "designation": "2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 3,
+          "aspiration_catalogue": "biturbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo essence",
+          "prix_catalogue": 12500,
+          "note": ""
+        },
+        {
+          "cle": "15",
+          "designation": "LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 13900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_08",
+      "voiture": "Nissan 350Z Z33 (2003)",
+      "origine": {
+        "cle": "stock",
+        "designation": "VQ35DE",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 3.5,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "JZ1",
+          "designation": "1JZ-GTE VVT-i",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.5,
+          "aspiration_catalogue": "biturbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 mono-turbo essence",
+          "prix_catalogue": 10500,
+          "note": "Champ aspiration hérité du 2JZ dans le code ; le profil audio du swap impose single. Vue proposée mono-turbo."
+        },
+        {
+          "cle": "9",
+          "designation": "2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 3,
+          "aspiration_catalogue": "biturbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo essence",
+          "prix_catalogue": 13900,
+          "note": ""
+        },
+        {
+          "cle": "15",
+          "designation": "LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 14500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_09",
+      "voiture": "Toyota Supra A80 Turbo (1994)",
+      "origine": {
+        "cle": "stock",
+        "designation": "2JZ-GTE",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 3,
+        "aspiration_catalogue": "biturbo",
+        "carburant": "essence",
+        "vue_a_produire": "L6 biturbo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "GE",
+          "designation": "2JZ-GE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 3,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 5500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_10",
+      "voiture": "Mazda RX-7 FD (1993)",
+      "origine": {
+        "cle": "stock",
+        "designation": "13B-REW",
+        "architecture_catalogue": "rotatif 2 rotors",
+        "cylindree_l_catalogue": 1.3,
+        "aspiration_catalogue": "biturbo",
+        "carburant": "essence",
+        "vue_a_produire": "Rotatif 2 rotors biturbo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "9",
+          "designation": "2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 3,
+          "aspiration_catalogue": "biturbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo essence",
+          "prix_catalogue": 14500,
+          "note": ""
+        },
+        {
+          "cle": "15",
+          "designation": "LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 14900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_11",
+      "voiture": "Subaru Impreza WRX STI GDB (2003)",
+      "origine": {
+        "cle": "stock",
+        "designation": "EJ207",
+        "architecture_catalogue": "B4",
+        "cylindree_l_catalogue": 2,
+        "aspiration_catalogue": "turbo",
+        "carburant": "essence",
+        "vue_a_produire": "Boxer 4 turbo (nombre à confirmer si non documenté) essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "EJ257",
+          "designation": "EJ257",
+          "architecture_catalogue": "B4",
+          "cylindree_l_catalogue": 2.5,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "Boxer 4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_12",
+      "voiture": "Mitsubishi Lancer Evolution VIII (2004)",
+      "origine": {
+        "cle": "stock",
+        "designation": "4G63T",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 2,
+        "aspiration_catalogue": "turbo",
+        "carburant": "essence",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "EVO9",
+          "designation": "4G63T MIVEC",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 5900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_13",
+      "voiture": "Volkswagen Golf IV R32 (2003)",
+      "origine": {
+        "cle": "stock",
+        "designation": "BFH",
+        "architecture_catalogue": "VR6",
+        "cylindree_l_catalogue": 3.2,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "VR6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "BAM",
+          "designation": "BAM",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.8,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 5800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_14",
+      "voiture": "Ford Mustang GT S550 (2015)",
+      "origine": {
+        "cle": "stock",
+        "designation": "Coyote Gen 2",
+        "architecture_catalogue": "V8",
+        "cylindree_l_catalogue": 5,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V8 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_15",
+      "voiture": "Chevrolet Camaro SS V (2012)",
+      "origine": {
+        "cle": "stock",
+        "designation": "LS3",
+        "architecture_catalogue": "V8",
+        "cylindree_l_catalogue": 6.2,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V8 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_16",
+      "voiture": "Chevrolet Corvette C6 Z06 (2006)",
+      "origine": {
+        "cle": "stock",
+        "designation": "LS7",
+        "architecture_catalogue": "V8",
+        "cylindree_l_catalogue": 7,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V8 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "15",
+          "designation": "LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.2,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 8900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_17",
+      "voiture": "Porsche 911 GT3 997.1 (2007)",
+      "origine": {
+        "cle": "stock",
+        "designation": "Mezger 3.6",
+        "architecture_catalogue": "B6",
+        "cylindree_l_catalogue": 3.6,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "Boxer 6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "GT3",
+          "designation": "Mezger 3.8 GT3",
+          "architecture_catalogue": "B6",
+          "cylindree_l_catalogue": 3.8,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "Boxer 6 atmo essence",
+          "prix_catalogue": 24000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_18",
+      "voiture": "Ferrari 458 Italia (2010)",
+      "origine": {
+        "cle": "stock",
+        "designation": "F136FB",
+        "architecture_catalogue": "V8",
+        "cylindree_l_catalogue": 4.5,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V8 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_19",
+      "voiture": "Lamborghini Gallardo LP560-4 (2008)",
+      "origine": {
+        "cle": "stock",
+        "designation": "5.2 V10 FSI",
+        "architecture_catalogue": "V10",
+        "cylindree_l_catalogue": 5.2,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V10 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_20",
+      "voiture": "Bugatti Chiron (2017)",
+      "origine": {
+        "cle": "stock",
+        "designation": "8.0 W16",
+        "architecture_catalogue": "W16",
+        "cylindree_l_catalogue": 8,
+        "aspiration_catalogue": "quadriturbo",
+        "carburant": "essence",
+        "vue_a_produire": "W16 4 turbos essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_21",
+      "voiture": "BMW E36 325 TDS",
+      "origine": {
+        "cle": "stock",
+        "designation": "M51D25",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 2.497,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_22",
+      "voiture": "BMW E34 525 TDS",
+      "origine": {
+        "cle": "stock",
+        "designation": "M51D25",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 2.497,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_23",
+      "voiture": "BMW E46 330d",
+      "origine": {
+        "cle": "stock",
+        "designation": "M57D30TU",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 2.993,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_24",
+      "voiture": "BMW E60 535d",
+      "origine": {
+        "cle": "stock",
+        "designation": "M57D30 biturbo",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 2.993,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L6 biturbo diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_25",
+      "voiture": "BMW E90 335d",
+      "origine": {
+        "cle": "stock",
+        "designation": "M57D30TU2 biturbo",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 2.993,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L6 biturbo diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_26",
+      "voiture": "Volkswagen Golf III TDI 110",
+      "origine": {
+        "cle": "stock",
+        "designation": "AFN",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.896,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_27",
+      "voiture": "Volkswagen Golf IV TDI 150",
+      "origine": {
+        "cle": "stock",
+        "designation": "ARL",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.896,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_28",
+      "voiture": "Volkswagen Golf V GTI",
+      "origine": {
+        "cle": "stock",
+        "designation": "AXX 2.0 TFSI",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.984,
+        "aspiration_catalogue": "turbo",
+        "carburant": "essence",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_29",
+      "voiture": "Volkswagen Golf VI GTD",
+      "origine": {
+        "cle": "stock",
+        "designation": "CBBB 2.0 TDI",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.968,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_30",
+      "voiture": "Volkswagen Golf VII R",
+      "origine": {
+        "cle": "stock",
+        "designation": "EA888 Gen 3",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.984,
+        "aspiration_catalogue": "turbo",
+        "carburant": "essence",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_31",
+      "voiture": "Audi A4 B5",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.9 TDI 90 · AHU",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.896,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m31_1",
+          "designation": "1.6 8V · ADP",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.595,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 900,
+          "note": ""
+        },
+        {
+          "cle": "m31_2",
+          "designation": "1.8 20V · ADR",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.781,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1500,
+          "note": ""
+        },
+        {
+          "cle": "m31_3",
+          "designation": "1.9 TDI 110 · AFN",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 1800,
+          "note": ""
+        },
+        {
+          "cle": "m31_4",
+          "designation": "1.8T · AEB",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.781,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 2600,
+          "note": ""
+        },
+        {
+          "cle": "m31_5",
+          "designation": "2.5 TDI V6 · AFB",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.496,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "V6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 3800,
+          "note": ""
+        },
+        {
+          "cle": "m31_6",
+          "designation": "2.8 V6 · ACK quattro",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.771,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 4900,
+          "note": ""
+        },
+        {
+          "cle": "m31_7",
+          "designation": "S4 2.7 V6 biturbo · AGB",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.671,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "V6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 8800,
+          "note": ""
+        },
+        {
+          "cle": "m31_8",
+          "designation": "RS4 2.7 V6 biturbo · ASJ",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.671,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "V6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 15500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_32",
+      "voiture": "Audi A6 C5",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.9 TDI 110 · AFN",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.896,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m32_1",
+          "designation": "1.8T · AWT",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.781,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 2200,
+          "note": ""
+        },
+        {
+          "cle": "m32_2",
+          "designation": "1.9 TDI 130 · AWX",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2500,
+          "note": ""
+        },
+        {
+          "cle": "m32_3",
+          "designation": "2.5 TDI V6 · AKE quattro",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.496,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "V6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4800,
+          "note": ""
+        },
+        {
+          "cle": "m32_4",
+          "designation": "2.4 V6 · AGA",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.393,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 3000,
+          "note": ""
+        },
+        {
+          "cle": "m32_5",
+          "designation": "2.7 V6 biturbo · AJK quattro",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.671,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "V6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 7500,
+          "note": ""
+        },
+        {
+          "cle": "m32_6",
+          "designation": "S6 4.2 V8 · AQJ",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.172,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 12500,
+          "note": ""
+        },
+        {
+          "cle": "m32_7",
+          "designation": "RS6 4.2 V8 biturbo · BCY",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.172,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "V8 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 23500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_33",
+      "voiture": "BMW Série 5 E39",
+      "origine": {
+        "cle": "stock",
+        "designation": "525tds · M51D25",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 2.497,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m33_1",
+          "designation": "520i · M52B20",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 1.991,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 1800,
+          "note": ""
+        },
+        {
+          "cle": "m33_2",
+          "designation": "520d · M47D20",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.951,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2200,
+          "note": ""
+        },
+        {
+          "cle": "m33_3",
+          "designation": "523i · M52B25",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.494,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 2500,
+          "note": ""
+        },
+        {
+          "cle": "m33_4",
+          "designation": "525i · M54B25",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.494,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 3600,
+          "note": ""
+        },
+        {
+          "cle": "m33_5",
+          "designation": "528i · M52B28",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.793,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 3900,
+          "note": ""
+        },
+        {
+          "cle": "m33_6",
+          "designation": "525d · M57D25",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.497,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 3500,
+          "note": ""
+        },
+        {
+          "cle": "m33_7",
+          "designation": "530d · M57D30",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.926,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4800,
+          "note": ""
+        },
+        {
+          "cle": "m33_8",
+          "designation": "530i · M54B30",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.979,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 5500,
+          "note": ""
+        },
+        {
+          "cle": "m33_9",
+          "designation": "535i · M62B35",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 3.498,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 7500,
+          "note": ""
+        },
+        {
+          "cle": "m33_10",
+          "designation": "540i · M62B44",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.398,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 9000,
+          "note": ""
+        },
+        {
+          "cle": "m33_11",
+          "designation": "M5 · S62B50",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.941,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 18000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_34",
+      "voiture": "Mercedes Classe C W204",
+      "origine": {
+        "cle": "stock",
+        "designation": "C180 CDI · OM651",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 2.143,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m34_1",
+          "designation": "C180 Kompressor · M271",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.796,
+          "aspiration_catalogue": "compresseur",
+          "carburant": "essence",
+          "vue_a_produire": "L4 compresseur essence",
+          "prix_catalogue": 3500,
+          "note": ""
+        },
+        {
+          "cle": "m34_2",
+          "designation": "C200 CDI · OM651",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.143,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2900,
+          "note": ""
+        },
+        {
+          "cle": "m34_3",
+          "designation": "C220 CDI · OM651",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.143,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4200,
+          "note": ""
+        },
+        {
+          "cle": "m34_4",
+          "designation": "C250 CDI · OM651",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.143,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 biturbo séquentiel (profil du jeu) diesel",
+          "prix_catalogue": 6500,
+          "note": ""
+        },
+        {
+          "cle": "m34_5",
+          "designation": "C320 CDI · OM642",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.987,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "V6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 8200,
+          "note": ""
+        },
+        {
+          "cle": "m34_6",
+          "designation": "C280 · M272",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.996,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 6900,
+          "note": ""
+        },
+        {
+          "cle": "m34_7",
+          "designation": "C350 · M272",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 3.498,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 8900,
+          "note": ""
+        },
+        {
+          "cle": "m34_8",
+          "designation": "C63 AMG · M156",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.208,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 26000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_35",
+      "voiture": "Peugeot 306",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.1 · TU1",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.124,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m35_1",
+          "designation": "1.4 · TU3",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.36,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 650,
+          "note": ""
+        },
+        {
+          "cle": "m35_2",
+          "designation": "1.6 · TU5",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.587,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1100,
+          "note": ""
+        },
+        {
+          "cle": "m35_3",
+          "designation": "1.9 D · XUD9",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.905,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 atmo diesel",
+          "prix_catalogue": 1000,
+          "note": ""
+        },
+        {
+          "cle": "m35_4",
+          "designation": "1.9 TD · XUD9TE",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.905,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 1900,
+          "note": ""
+        },
+        {
+          "cle": "m35_5",
+          "designation": "2.0 HDi · DW10",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2200,
+          "note": ""
+        },
+        {
+          "cle": "m35_6",
+          "designation": "1.8 16V · XU7JP4",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.761,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1700,
+          "note": ""
+        },
+        {
+          "cle": "m35_7",
+          "designation": "S16 2.0 · XU10J4RS",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 3900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_36",
+      "voiture": "Citroën Saxo",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.0 · TU9",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 0.954,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m36_1",
+          "designation": "1.1 · TU1",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.124,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 450,
+          "note": ""
+        },
+        {
+          "cle": "m36_2",
+          "designation": "1.4 · TU3",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.36,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 800,
+          "note": ""
+        },
+        {
+          "cle": "m36_3",
+          "designation": "1.5 D · TUD5",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.527,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 atmo diesel",
+          "prix_catalogue": 1000,
+          "note": ""
+        },
+        {
+          "cle": "m36_4",
+          "designation": "1.6 8V · TU5JP",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.587,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1600,
+          "note": ""
+        },
+        {
+          "cle": "m36_5",
+          "designation": "VTS 1.6 16V · TU5J4",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.587,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 2700,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_37",
+      "voiture": "Seat Ibiza 6L",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.2 12V · AZQ",
+        "architecture_catalogue": "I3",
+        "cylindree_l_catalogue": 1.198,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L3 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m37_1",
+          "designation": "1.4 16V · BBY",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.39,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1000,
+          "note": ""
+        },
+        {
+          "cle": "m37_2",
+          "designation": "1.4 TDI · AMF",
+          "architecture_catalogue": "I3",
+          "cylindree_l_catalogue": 1.422,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L3 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 1400,
+          "note": ""
+        },
+        {
+          "cle": "m37_3",
+          "designation": "1.9 TDI · ATD",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2200,
+          "note": ""
+        },
+        {
+          "cle": "m37_4",
+          "designation": "FR 1.9 TDI · ASZ",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 3400,
+          "note": ""
+        },
+        {
+          "cle": "m37_5",
+          "designation": "Cupra 1.9 TDI · BPX",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 5100,
+          "note": ""
+        },
+        {
+          "cle": "m37_6",
+          "designation": "FR 1.8T · BJX",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.781,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 4000,
+          "note": ""
+        },
+        {
+          "cle": "m37_7",
+          "designation": "Cupra 1.8T · BBU",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.781,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 5900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_38",
+      "voiture": "Opel Astra H",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.4 Twinport · Z14XEP",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.364,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m38_1",
+          "designation": "1.6 · Z16XEP",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.598,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1300,
+          "note": ""
+        },
+        {
+          "cle": "m38_2",
+          "designation": "1.8 · Z18XER",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.796,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 2500,
+          "note": ""
+        },
+        {
+          "cle": "m38_3",
+          "designation": "1.3 CDTI · Z13DTH",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.248,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 1700,
+          "note": ""
+        },
+        {
+          "cle": "m38_4",
+          "designation": "1.7 CDTI · Z17DTH",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.686,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 2200,
+          "note": ""
+        },
+        {
+          "cle": "m38_5",
+          "designation": "1.9 CDTI · Z19DTH",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.91,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4100,
+          "note": ""
+        },
+        {
+          "cle": "m38_6",
+          "designation": "2.0 Turbo · Z20LER",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 5900,
+          "note": ""
+        },
+        {
+          "cle": "m38_7",
+          "designation": "OPC 2.0 Turbo · Z20LEH",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 7800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_39",
+      "voiture": "Fiat Punto I",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.1 FIRE · 176A6",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.108,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m39_1",
+          "designation": "1.2 FIRE 60",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.242,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 550,
+          "note": ""
+        },
+        {
+          "cle": "m39_2",
+          "designation": "1.2 FIRE 75",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.242,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 950,
+          "note": ""
+        },
+        {
+          "cle": "m39_3",
+          "designation": "1.2 16V Sporting",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.242,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 1500,
+          "note": ""
+        },
+        {
+          "cle": "m39_4",
+          "designation": "1.7 TD 70",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.698,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 1500,
+          "note": ""
+        },
+        {
+          "cle": "m39_5",
+          "designation": "GT 1.4 Turbo · 176A4",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.372,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 3900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_40",
+      "voiture": "BMW Série 3 E30",
+      "origine": {
+        "cle": "stock",
+        "designation": "316 · M10B18",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.766,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m40_1",
+          "designation": "318i · M40B18",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.796,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4500,
+          "note": ""
+        },
+        {
+          "cle": "m40_2",
+          "designation": "325i · M20B25",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.494,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 5900,
+          "note": ""
+        },
+        {
+          "cle": "m40_3",
+          "designation": "M3 Sport Evolution · S14B25",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.467,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 6900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_41",
+      "voiture": "BMW Série 1 E87",
+      "origine": {
+        "cle": "stock",
+        "designation": "116i · N45B16",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.596,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m41_1",
+          "designation": "118d · M47",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.995,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4800,
+          "note": ""
+        },
+        {
+          "cle": "m41_2",
+          "designation": "120d · N47",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.995,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 5600,
+          "note": ""
+        },
+        {
+          "cle": "m41_3",
+          "designation": "130i · N52B30",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.996,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 7700,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_42",
+      "voiture": "Audi A3 8P",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.6 MPI · BSE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.595,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m42_1",
+          "designation": "1.9 TDI · BKC",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4500,
+          "note": ""
+        },
+        {
+          "cle": "m42_2",
+          "designation": "2.0 TFSI · AXX",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.984,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 5900,
+          "note": ""
+        },
+        {
+          "cle": "m42_3",
+          "designation": "S3 2.0 TFSI",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.984,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 10300,
+          "note": ""
+        },
+        {
+          "cle": "m42_4",
+          "designation": "RS3 2.5 TFSI · CEPA",
+          "architecture_catalogue": "I5",
+          "cylindree_l_catalogue": 2.48,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L5 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 11800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_43",
+      "voiture": "Peugeot 206",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.1 · TU1",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.124,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m43_1",
+          "designation": "1.4 · TU3",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.36,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 3600,
+          "note": ""
+        },
+        {
+          "cle": "m43_2",
+          "designation": "2.0 HDi · DW10",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4400,
+          "note": ""
+        },
+        {
+          "cle": "m43_3",
+          "designation": "S16 · EW10J4",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.997,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5000,
+          "note": ""
+        },
+        {
+          "cle": "m43_4",
+          "designation": "RC · EW10J4S",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.997,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5600,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_44",
+      "voiture": "Renault Mégane II",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.4 16V · K4J",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.39,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m44_1",
+          "designation": "1.5 dCi · K9K",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.461,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4100,
+          "note": ""
+        },
+        {
+          "cle": "m44_2",
+          "designation": "2.0 16V · F4R",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5000,
+          "note": ""
+        },
+        {
+          "cle": "m44_3",
+          "designation": "RS R26 · F4Rt",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6300,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_45",
+      "voiture": "Seat Leon 1M",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.4 16V · AHW",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.39,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m45_1",
+          "designation": "1.9 TDI · ASV",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4500,
+          "note": ""
+        },
+        {
+          "cle": "m45_2",
+          "designation": "1.9 TDI · ARL",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 5100,
+          "note": ""
+        },
+        {
+          "cle": "m45_3",
+          "designation": "Cupra R · BAM",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.781,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6100,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_46",
+      "voiture": "Skoda Fabia I",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.2 HTP",
+        "architecture_catalogue": "I3",
+        "cylindree_l_catalogue": 1.198,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L3 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m46_1",
+          "designation": "1.4 16V",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.39,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4000,
+          "note": ""
+        },
+        {
+          "cle": "m46_2",
+          "designation": "1.9 TDI",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4400,
+          "note": ""
+        },
+        {
+          "cle": "m46_3",
+          "designation": "RS · 1.9 TDI ASZ",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.896,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_47",
+      "voiture": "Ford Focus I",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.4 Zetec-SE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.388,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m47_1",
+          "designation": "1.8 TDCi",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.753,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 4500,
+          "note": ""
+        },
+        {
+          "cle": "m47_2",
+          "designation": "2.0 Zetec",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.988,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4900,
+          "note": ""
+        },
+        {
+          "cle": "m47_3",
+          "designation": "ST170",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.988,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5500,
+          "note": ""
+        },
+        {
+          "cle": "m47_4",
+          "designation": "RS · Duratec RS",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.988,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6100,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_48",
+      "voiture": "Volvo 850",
+      "origine": {
+        "cle": "stock",
+        "designation": "2.0 · B5202S",
+        "architecture_catalogue": "I5",
+        "cylindree_l_catalogue": 1.984,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L5 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m48_1",
+          "designation": "2.5 TDI",
+          "architecture_catalogue": "I5",
+          "cylindree_l_catalogue": 2.461,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L5 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 5500,
+          "note": ""
+        },
+        {
+          "cle": "m48_2",
+          "designation": "2.5 20V",
+          "architecture_catalogue": "I5",
+          "cylindree_l_catalogue": 2.435,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L5 atmo essence",
+          "prix_catalogue": 5900,
+          "note": ""
+        },
+        {
+          "cle": "m48_3",
+          "designation": "T-5 · B5234T",
+          "architecture_catalogue": "I5",
+          "cylindree_l_catalogue": 2.319,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L5 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6500,
+          "note": ""
+        },
+        {
+          "cle": "m48_4",
+          "designation": "850 R · B5234T4",
+          "architecture_catalogue": "I5",
+          "cylindree_l_catalogue": 2.319,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L5 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_49",
+      "voiture": "Mercedes Classe E W210",
+      "origine": {
+        "cle": "stock",
+        "designation": "E200 CDI · OM611",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 2.151,
+        "aspiration_catalogue": "turbo",
+        "carburant": "diesel",
+        "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m49_1",
+          "designation": "E220 CDI",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.148,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 5200,
+          "note": ""
+        },
+        {
+          "cle": "m49_2",
+          "designation": "E320 CDI · OM613",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 3.222,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 7000,
+          "note": ""
+        },
+        {
+          "cle": "m49_3",
+          "designation": "E320 · M112",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 3.199,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 7300,
+          "note": ""
+        },
+        {
+          "cle": "m49_4",
+          "designation": "E430 · M113",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.266,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 9000,
+          "note": ""
+        },
+        {
+          "cle": "m49_5",
+          "designation": "E55 AMG · M113",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.439,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11200,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_50",
+      "voiture": "Nissan Skyline R32",
+      "origine": {
+        "cle": "stock",
+        "designation": "GTS · RB20E",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 1.998,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m50_1",
+          "designation": "GTS-t · RB20DET",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6100,
+          "note": ""
+        },
+        {
+          "cle": "m50_2",
+          "designation": "GT-R · RB26DETT",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.568,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 11000,
+          "note": ""
+        },
+        {
+          "cle": "m50_3",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_51",
+      "voiture": "Nissan Skyline R34",
+      "origine": {
+        "cle": "stock",
+        "designation": "GT · RB20DE",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 1.998,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m51_1",
+          "designation": "GT-T · RB25DET NEO",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.498,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 7500,
+          "note": ""
+        },
+        {
+          "cle": "m51_2",
+          "designation": "GT-R · RB26DETT",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.568,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 11000,
+          "note": ""
+        },
+        {
+          "cle": "m51_3",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_52",
+      "voiture": "Nissan Silvia S15",
+      "origine": {
+        "cle": "stock",
+        "designation": "Spec-S · SR20DE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.998,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m52_1",
+          "designation": "Spec-R · SR20DET",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6600,
+          "note": ""
+        },
+        {
+          "cle": "m52_2",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        },
+        {
+          "cle": "m52_3",
+          "designation": "Swap RB26DETT",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.568,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 12500,
+          "note": ""
+        },
+        {
+          "cle": "m52_4",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_53",
+      "voiture": "Nissan 300ZX Z32",
+      "origine": {
+        "cle": "stock",
+        "designation": "VG30DE",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 2.96,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m53_1",
+          "designation": "VG30DETT",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.96,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "V6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 7900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_54",
+      "voiture": "Honda Civic VI EK",
+      "origine": {
+        "cle": "stock",
+        "designation": "1.4 · D14A3",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.396,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m54_1",
+          "designation": "1.5 · D15Z6",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.493,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4200,
+          "note": ""
+        },
+        {
+          "cle": "m54_2",
+          "designation": "VTi · B16A2",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.595,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5000,
+          "note": ""
+        },
+        {
+          "cle": "m54_3",
+          "designation": "Type R · B16B",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.595,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5300,
+          "note": ""
+        },
+        {
+          "cle": "m54_4",
+          "designation": "Swap K20A",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 11200,
+          "note": ""
+        },
+        {
+          "cle": "m54_5",
+          "designation": "Swap K24A",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.354,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 11200,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_55",
+      "voiture": "Honda NSX NA1/NA2",
+      "origine": {
+        "cle": "stock",
+        "designation": "C30A",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 2.977,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m55_1",
+          "designation": "C32B",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 3.179,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 8100,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_56",
+      "voiture": "Mazda MX-5 NA",
+      "origine": {
+        "cle": "stock",
+        "designation": "B6 1.6",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.597,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m56_1",
+          "designation": "B6-ZE 1.6",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.597,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4300,
+          "note": ""
+        },
+        {
+          "cle": "m56_2",
+          "designation": "BP 1.8",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.839,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4800,
+          "note": ""
+        },
+        {
+          "cle": "m56_3",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_57",
+      "voiture": "Toyota Celica T200",
+      "origine": {
+        "cle": "stock",
+        "designation": "7A-FE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.762,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m57_1",
+          "designation": "3S-GE",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5500,
+          "note": ""
+        },
+        {
+          "cle": "m57_2",
+          "designation": "GT-Four · 3S-GTE",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 10200,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_58",
+      "voiture": "Toyota MR2 SW20",
+      "origine": {
+        "cle": "stock",
+        "designation": "3S-GE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.998,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m58_1",
+          "designation": "3S-GE 1994",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5500,
+          "note": ""
+        },
+        {
+          "cle": "m58_2",
+          "designation": "3S-GTE",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_59",
+      "voiture": "Toyota Chaser X100",
+      "origine": {
+        "cle": "stock",
+        "designation": "4S-FE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.838,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m59_1",
+          "designation": "1G-FE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 1.988,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 5000,
+          "note": ""
+        },
+        {
+          "cle": "m59_2",
+          "designation": "1JZ-GE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.491,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 6300,
+          "note": ""
+        },
+        {
+          "cle": "m59_3",
+          "designation": "Tourer V · 1JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.491,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 mono-turbo essence",
+          "prix_catalogue": 7500,
+          "note": ""
+        },
+        {
+          "cle": "m59_4",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_60",
+      "voiture": "Nissan Skyline R33",
+      "origine": {
+        "cle": "stock",
+        "designation": "RB20E",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 1.998,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m60_1",
+          "designation": "RB25DE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.498,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 6200,
+          "note": ""
+        },
+        {
+          "cle": "m60_2",
+          "designation": "RB25DET",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.498,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 7000,
+          "note": ""
+        },
+        {
+          "cle": "m60_3",
+          "designation": "GT-R · RB26DETT",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.568,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 11000,
+          "note": ""
+        },
+        {
+          "cle": "m60_4",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_61",
+      "voiture": "Nissan Silvia S13",
+      "origine": {
+        "cle": "stock",
+        "designation": "CA18DE",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.809,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m61_1",
+          "designation": "CA18DET",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.809,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 5400,
+          "note": ""
+        },
+        {
+          "cle": "m61_2",
+          "designation": "SR20DET",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6000,
+          "note": ""
+        },
+        {
+          "cle": "m61_3",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        },
+        {
+          "cle": "m61_4",
+          "designation": "Swap RB26DETT",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.568,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 12500,
+          "note": ""
+        },
+        {
+          "cle": "m61_5",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_62",
+      "voiture": "Mitsubishi 3000GT",
+      "origine": {
+        "cle": "stock",
+        "designation": "6G72 V6",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 2.972,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m62_1",
+          "designation": "VR-4 · 6G72 biturbo",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.972,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "V6 biturbo parallèle (profil du jeu) essence",
+          "prix_catalogue": 12000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_63",
+      "voiture": "Mitsubishi Eclipse II",
+      "origine": {
+        "cle": "stock",
+        "designation": "420A 2.0",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.996,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m63_1",
+          "designation": "GST · 4G63T",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 6000,
+          "note": ""
+        },
+        {
+          "cle": "m63_2",
+          "designation": "GSX · 4G63T",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L4 turbo (nombre à confirmer si non documenté) essence",
+          "prix_catalogue": 9500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_64",
+      "voiture": "Mazda RX-8",
+      "origine": {
+        "cle": "stock",
+        "designation": "13B-MSP Renesis",
+        "architecture_catalogue": "R2",
+        "cylindree_l_catalogue": 1.308,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "Rotatif 2 rotors atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m64_1",
+          "designation": "Renesis High Power",
+          "architecture_catalogue": "R2",
+          "cylindree_l_catalogue": 1.308,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "Rotatif 2 rotors atmo essence",
+          "prix_catalogue": 5700,
+          "note": ""
+        },
+        {
+          "cle": "m64_2",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_65",
+      "voiture": "Honda S2000",
+      "origine": {
+        "cle": "stock",
+        "designation": "F20C",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.997,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m65_1",
+          "designation": "F22C1",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.157,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 6600,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_66",
+      "voiture": "Honda Civic EG",
+      "origine": {
+        "cle": "stock",
+        "designation": "D13B2",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.343,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m66_1",
+          "designation": "D16Z6",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.59,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4500,
+          "note": ""
+        },
+        {
+          "cle": "m66_2",
+          "designation": "VTi · B16A2",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.595,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 5000,
+          "note": ""
+        },
+        {
+          "cle": "m66_3",
+          "designation": "Swap K20A",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 11200,
+          "note": ""
+        },
+        {
+          "cle": "m66_4",
+          "designation": "Swap K24A",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 2.354,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 11200,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_67",
+      "voiture": "Toyota GT86",
+      "origine": {
+        "cle": "stock",
+        "designation": "FA20",
+        "architecture_catalogue": "B4",
+        "cylindree_l_catalogue": 1.998,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "Boxer 4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m67_1",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        },
+        {
+          "cle": "m67_2",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_68",
+      "voiture": "Lexus IS XE10",
+      "origine": {
+        "cle": "stock",
+        "designation": "IS200 · 1G-FE",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 1.988,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m68_1",
+          "designation": "Altezza RS200 · 3S-GE",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.998,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 6000,
+          "note": ""
+        },
+        {
+          "cle": "m68_2",
+          "designation": "IS300 · 2JZ-GE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L6 atmo essence",
+          "prix_catalogue": 7000,
+          "note": ""
+        },
+        {
+          "cle": "m68_3",
+          "designation": "Swap 2JZ-GTE",
+          "architecture_catalogue": "I6",
+          "cylindree_l_catalogue": 2.997,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "L6 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 12900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_69",
+      "voiture": "Subaru Legacy III B4",
+      "origine": {
+        "cle": "stock",
+        "designation": "EJ20 atmo",
+        "architecture_catalogue": "B4",
+        "cylindree_l_catalogue": 1.994,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "Boxer 4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m69_1",
+          "designation": "EJ208 biturbo",
+          "architecture_catalogue": "B4",
+          "cylindree_l_catalogue": 1.994,
+          "aspiration_catalogue": "turbo",
+          "carburant": "essence",
+          "vue_a_produire": "Boxer 4 biturbo séquentiel (profil du jeu) essence",
+          "prix_catalogue": 7000,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_70",
+      "voiture": "Suzuki Swift ZC31",
+      "origine": {
+        "cle": "stock",
+        "designation": "M13A",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 1.328,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m70_1",
+          "designation": "Sport · M16A",
+          "architecture_catalogue": "I4",
+          "cylindree_l_catalogue": 1.586,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "L4 atmo essence",
+          "prix_catalogue": 4500,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_71",
+      "voiture": "Dodge Charger 2015",
+      "origine": {
+        "cle": "stock",
+        "designation": "3.6 Pentastar",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 3.604,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m71_1",
+          "designation": "5.7 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.654,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11600,
+          "note": ""
+        },
+        {
+          "cle": "m71_2",
+          "designation": "6.4 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.417,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 14000,
+          "note": ""
+        },
+        {
+          "cle": "m71_3",
+          "designation": "Hellcat Redeye",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.166,
+          "aspiration_catalogue": "compresseur",
+          "carburant": "essence",
+          "vue_a_produire": "V8 compresseur essence",
+          "prix_catalogue": 18200,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_72",
+      "voiture": "Dodge Challenger 2015",
+      "origine": {
+        "cle": "stock",
+        "designation": "3.6 Pentastar",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 3.604,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m72_1",
+          "designation": "5.7 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.654,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11700,
+          "note": ""
+        },
+        {
+          "cle": "m72_2",
+          "designation": "6.4 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.417,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 14000,
+          "note": ""
+        },
+        {
+          "cle": "m72_3",
+          "designation": "Demon · 6.2 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.166,
+          "aspiration_catalogue": "compresseur",
+          "carburant": "essence",
+          "vue_a_produire": "V8 compresseur essence",
+          "prix_catalogue": 18800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_73",
+      "voiture": "Ford Mustang Fox Body",
+      "origine": {
+        "cle": "stock",
+        "designation": "2.3 Lima",
+        "architecture_catalogue": "I4",
+        "cylindree_l_catalogue": 2.301,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L4 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m73_1",
+          "designation": "5.0 HO Windsor",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.949,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 8900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_74",
+      "voiture": "Ford Mustang SN95",
+      "origine": {
+        "cle": "stock",
+        "designation": "3.8 Essex",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 3.797,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m74_1",
+          "designation": "GT · 4.6 Modular",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 4.601,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 9100,
+          "note": ""
+        },
+        {
+          "cle": "m74_2",
+          "designation": "Cobra R · 5.4 DOHC",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.408,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11600,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_75",
+      "voiture": "Chevrolet Camaro IV",
+      "origine": {
+        "cle": "stock",
+        "designation": "3.4 V6",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 3.35,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m75_1",
+          "designation": "3.8 V6",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 3.791,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 7600,
+          "note": ""
+        },
+        {
+          "cle": "m75_2",
+          "designation": "LT1 5.7",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.733,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 10400,
+          "note": ""
+        },
+        {
+          "cle": "m75_3",
+          "designation": "SS LS1",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.665,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11000,
+          "note": ""
+        },
+        {
+          "cle": "m75_4",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_76",
+      "voiture": "Chevrolet Corvette C5",
+      "origine": {
+        "cle": "stock",
+        "designation": "LS1",
+        "architecture_catalogue": "V8",
+        "cylindree_l_catalogue": 5.665,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V8 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m76_1",
+          "designation": "Z06 · LS6",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.665,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 12200,
+          "note": ""
+        },
+        {
+          "cle": "m76_2",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_77",
+      "voiture": "Dodge Viper GTS",
+      "origine": {
+        "cle": "stock",
+        "designation": "8.0 V10",
+        "architecture_catalogue": "V10",
+        "cylindree_l_catalogue": 7.99,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V10 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": []
+    },
+    {
+      "id": "eu_78",
+      "voiture": "Pontiac Firebird IV",
+      "origine": {
+        "cle": "stock",
+        "designation": "3.4 V6",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 3.35,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m78_1",
+          "designation": "3.8 V6",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 3.791,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V6 atmo essence",
+          "prix_catalogue": 7600,
+          "note": ""
+        },
+        {
+          "cle": "m78_2",
+          "designation": "Trans Am WS6 LS1",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.665,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11000,
+          "note": ""
+        },
+        {
+          "cle": "m78_3",
+          "designation": "Swap LS3",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.162,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 17900,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_79",
+      "voiture": "Chrysler 300C",
+      "origine": {
+        "cle": "stock",
+        "designation": "2.7 EER",
+        "architecture_catalogue": "V6",
+        "cylindree_l_catalogue": 2.736,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "V6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m79_1",
+          "designation": "3.0 CRD · OM642",
+          "architecture_catalogue": "V6",
+          "cylindree_l_catalogue": 2.987,
+          "aspiration_catalogue": "turbo",
+          "carburant": "diesel",
+          "vue_a_produire": "V6 turbo (nombre à confirmer si non documenté) diesel",
+          "prix_catalogue": 7000,
+          "note": ""
+        },
+        {
+          "cle": "m79_2",
+          "designation": "5.7 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.654,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 11200,
+          "note": ""
+        },
+        {
+          "cle": "m79_3",
+          "designation": "SRT8 · 6.1 HEMI",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 6.059,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 12800,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "eu_80",
+      "voiture": "Chevrolet Chevelle 1970",
+      "origine": {
+        "cle": "stock",
+        "designation": "250 L6",
+        "architecture_catalogue": "I6",
+        "cylindree_l_catalogue": 4.097,
+        "aspiration_catalogue": "atmosphérique",
+        "carburant": "essence",
+        "vue_a_produire": "L6 atmo essence",
+        "prix_catalogue": null,
+        "note": ""
+      },
+      "swaps": [
+        {
+          "cle": "m80_1",
+          "designation": "350 Small Block",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 5.735,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 10700,
+          "note": ""
+        },
+        {
+          "cle": "m80_2",
+          "designation": "SS 454 LS6",
+          "architecture_catalogue": "V8",
+          "cylindree_l_catalogue": 7.443,
+          "aspiration_catalogue": "atmosphérique",
+          "carburant": "essence",
+          "vue_a_produire": "V8 atmo essence",
+          "prix_catalogue": 14400,
+          "note": ""
+        }
+      ]
+    }
+  ]
+}
