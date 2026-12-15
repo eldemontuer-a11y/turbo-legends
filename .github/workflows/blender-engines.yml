@@ -1,0 +1,84 @@
+name: Turbo Legends - Blender engines
+on:
+  push:
+    branches: [blender-engine-pilot]
+    paths:
+      - '.github/workflows/blender-engines.yml'
+      - 'graphics/engines/render.py'
+      - 'graphics/engines/catalogue.json'
+      - 'graphics/engines/run-all.txt'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Pilot or all 238 procedural candidates
+        type: choice
+        options: [pilot, batch]
+        default: pilot
+permissions:
+  contents: read
+concurrency:
+  group: blender-engines-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          REQUESTED: ${{ inputs.mode }}
+        run: |
+          if [ "$REQUESTED" = batch ] || [ -f graphics/engines/run-all.txt ]; then
+            echo 'matrix=[0,1,2,3,4,5,6,7,8,9,10,11]' >> "$GITHUB_OUTPUT"
+            echo 'mode=batch' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix=[0]' >> "$GITHUB_OUTPUT"
+            echo 'mode=pilot' >> "$GITHUB_OUTPUT"
+          fi
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender from Ubuntu packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Render engine candidates
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          SHARD: ${{ matrix.shard }}
+        run: blender -b -t 4 --python-exit-code 1 --python graphics/engines/render.py -- --mode "$MODE" --shard "$SHARD" --shards 12 --resolution 1536 --samples 24
+      - name: Check image files and reports
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('engine_output')
+          reports=list(p.glob('*.json'))
+          assert reports
+          for r in reports:
+              d=json.loads(r.read_text())
+              img=p/d['image']
+              assert img.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n', img
+              assert img.stat().st_size>10000
+              assert d['status']=='candidate_visual_review_required'
+          print('Validated file structure for',len(reports),'renders; visual fidelity not verified.')
+          PY
+      - name: Upload renders and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-${{ needs.plan.outputs.mode }}-${{ matrix.shard }}
+          path: engine_output/
+          if-no-files-found: warn
+          retention-days: 14
