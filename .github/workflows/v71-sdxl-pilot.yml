@@ -32,33 +32,68 @@ jobs:
           mkdir -p pilot
           python -u - <<'PY'
           import json, torch, time
-          from diffusers import StableDiffusionXLPipeline
-          from PIL import Image
+          from diffusers import StableDiffusionXLImg2ImgPipeline
+          from PIL import Image, ImageDraw
           import numpy as np
-          from scipy.ndimage import binary_propagation
+          from scipy.ndimage import binary_propagation, label
           torch.set_num_threads(4)
           model = 'stabilityai/stable-diffusion-xl-base-1.0'
           rev = 'be0c04d4f6adcb11b8222819e223528cfce6f9c5'
-          prompt = ('A single silver metallic 2020 Corvette C8 inspired mid-engine sports coupe, exact '
+          prompt = ('One single photorealistic silver metallic mid-engine sports coupe inspired by a Corvette C8, exact '
                     'orthographic side elevation 90 degrees, FRONT NOSE AND HEADLIGHT ON THE RIGHT, '
                     'rear taillight on left, complete car centered, both wheels visible, realistic detailed '
-                    '2D HD racing game sprite, clean silhouette, even studio lighting, plain bright pure '
+                    '2D HD racing game sprite, detailed realistic body panels, clean silhouette, even studio lighting, plain bright pure '
                     'green chroma key background, no ground shadow, no logos or lettering')
           negative = ('front facing left, three quarter view, perspective, front view, rear view, '
                       'cropped car, multiple cars, text, logo, watermark, shadow, scenery')
           print('Loading SDXL on CPU', flush=True)
-          pipe = StableDiffusionXLPipeline.from_pretrained(model, revision=rev, variant='fp16',
+          pipe = StableDiffusionXLImg2ImgPipeline.from_pretrained(model, revision=rev, variant='fp16',
               torch_dtype=torch.bfloat16, use_safetensors=True, low_cpu_mem_usage=True)
           pipe.enable_attention_slicing()
           pipe.to('cpu')
+          # Original hand-drawn spatial guide: rear left, pointed front right.
+          # Draw at double resolution for antialiased edges.
+          W,H=1024,512
+          guide=Image.new('RGB',(W*2,H*2),(0,255,0))
+          d=ImageDraw.Draw(guide)
+          def poly(points,fill,outline=None,width=2):
+              pts=[(x*2,y*2) for x,y in points]
+              d.polygon(pts,fill=fill)
+              if outline: d.line(pts+[pts[0]],fill=outline,width=width*2,joint='curve')
+          def ellipse(box,fill,outline=None,width=1):
+              d.ellipse(tuple(v*2 for v in box),fill=fill,outline=outline,width=width*2)
+          def line(points,fill,width=2):
+              d.line([(x*2,y*2) for x,y in points],fill=fill,width=width*2,joint='curve')
+          poly([(73,319),(78,273),(108,253),(235,238),(349,226),(414,178),(464,157),(545,158),(592,177),(675,232),(806,249),(925,275),(951,297),(953,327),(922,342),(844,347),(174,347),(103,340)],'#a5a9ae','#353940')
+          poly([(340,229),(423,178),(465,163),(510,163),(503,222)],'#273443','#444a52')
+          poly([(518,163),(544,164),(585,182),(654,230),(514,223)],'#374653','#444a52')
+          poly([(84,275),(160,267),(168,282),(83,287)],'#991e24')
+          poly([(842,263),(921,278),(908,286),(840,276)],'#e5e9f1','#555b65')
+          poly([(947,309),(907,309),(886,330),(949,329)],'#222a30')
+          poly([(372,251),(475,247),(423,304),(356,315),(380,280)],'#29323a')
+          poly([(101,334),(180,345),(843,345),(929,337),(906,351),(117,352)],'#30353b')
+          line([(501,228),(478,258),(483,315),(624,324),(675,246)],'#555b62',2)
+          line([(525,245),(550,245)],'#3f454a',3)
+          line([(107,251),(348,229)],'#e1e4e6',2)
+          line([(655,232),(804,248),(911,272)],'#e1e4e6',2)
+          for x in (239,801):
+              ellipse((x-65,276,x+65,406),'#16191d','#32363a',2)
+              ellipse((x-46,295,x+46,387),'#666e76','#b5bbc0',3)
+              import math
+              for a in range(0,360,72):
+                  t=math.radians(a)
+                  line([(x,341),(x+40*math.cos(t),341+40*math.sin(t))],'#c1c6ca',7)
+              ellipse((x-10,331,x+10,351),'#444950','#adb1b5',1)
+          guide=guide.resize((W,H),Image.Resampling.LANCZOS)
+          guide.save('pilot/guide.png')
           start = time.monotonic()
           def progress(pipeline, i, t, kwargs):
-              print(f'Denoising step {i+1}/18', flush=True)
+              print(f'Denoising step {i+1}', flush=True)
               return kwargs
           with torch.inference_mode():
-              image = pipe(prompt=prompt, negative_prompt=negative, width=768, height=512,
-                  num_inference_steps=18, guidance_scale=6.0,
-                  generator=torch.Generator('cpu').manual_seed(7187),
+              image = pipe(prompt=prompt, negative_prompt=negative, image=guide, strength=0.48,
+                  num_inference_steps=32, guidance_scale=6.5,
+                  generator=torch.Generator('cpu').manual_seed(7188),
                   callback_on_step_end=progress).images[0]
           image.save('pilot/raw.png')
           rgb = np.asarray(image.convert('RGB')).astype(np.int16)
@@ -68,18 +103,23 @@ jobs:
           seeds[0,:]=key[0,:]; seeds[-1,:]=key[-1,:]
           seeds[:,0]=key[:,0]; seeds[:,-1]=key[:,-1]
           bg = binary_propagation(seeds, mask=key)
+          # Remove only clearly green regions, including gaps between wheels.
+          bg |= key
+          components, count = label(~bg)
+          areas = np.bincount(components.ravel())
+          significant = int((areas[1:] > 0.012 * W * H).sum())
           rgba = np.concatenate((rgb.astype(np.uint8), np.where(bg,0,255).astype(np.uint8)[:,:,None]),axis=2)
           sprite = Image.fromarray(rgba)
           coverage = float(bg.mean())
           metadata = {'status':'DRAFT_ONLY_NOT_APPROVED', 'model':model, 'revision':rev,
                       'model_license':'CreativeML Open RAIL++-M',
                       'license_url':'https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md',
-                      'prompt':prompt, 'negative_prompt':negative, 'seed':7187,
-                      'native_resolution':[768,512], 'background_removed_fraction':coverage,
+                      'prompt':prompt, 'negative_prompt':negative, 'seed':7188,
+                      'native_resolution':[1024,512], 'conditioning':'original drawn guide, SDXL img2img, strength 0.48', 'background_removed_fraction':coverage, 'large_foreground_components':significant,
                       'front_right':'requires human visual validation',
                       'wheel_separation':'not performed', 'vehicle_ip':'not cleared',
                       'runtime_seconds':round(time.monotonic()-start)}
-          if 0.10 < coverage < 0.95 and sprite.getbbox():
+          if 0.10 < coverage < 0.95 and significant == 1 and sprite.getbbox():
               sprite = sprite.crop(sprite.getbbox())
               sprite.thumbnail((1940,1940), Image.Resampling.LANCZOS)
               if sprite.width < 1940:
@@ -91,7 +131,7 @@ jobs:
               metadata['export_resolution']=[2048,2048]
               metadata['upscaled_not_native_hd']=True
           else:
-              metadata['background_error']='Chroma key insufficient; raw preview only'
+              metadata['background_error']='Chroma key or foreground count failed; raw preview only'
           with open('pilot/metadata.json','w') as f: json.dump(metadata,f,indent=2)
           print(json.dumps(metadata,indent=2))
           PY
@@ -99,7 +139,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v71-sdxl-c8-draft
+          name: v71-sdxl-c8-guided-draft
           path: pilot/
           if-no-files-found: warn
           retention-days: 7
