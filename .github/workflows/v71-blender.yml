@@ -28,9 +28,41 @@ jobs:
         run: python graphics/v71/fetch_blender_pilot.py
       - name: Install Blender
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender
-          blender --version
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 4 --retry-all-errors https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender-4.3.2-linux-x64.tar.xz
+          curl -fL --retry 4 https://download.blender.org/release/Blender4.3/blender-4.3.2.sha256 -o blender.sha256
+          grep 'blender-4.3.2-linux-x64.tar.xz
+      - name: Render orthographic 2D sprites
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python graphics/v71/blender_export.py -- source_tmp/eu_87.glb blender_drafts/eu_87 2048
+      - name: Check actual outputs
+        run: |
+          python - <<'PY'
+          import json, pathlib,struct
+          p=pathlib.Path('blender_drafts/eu_87')
+          m=json.loads((p/'manifest.json').read_text())
+          for side in ['A','B']:
+              f=p/side/'full.png'
+              h=f.read_bytes()[:33]
+              assert h[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',h[16:24])==(2048,2048)
+              assert h[25]==6, 'not RGBA'
+          print(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v71-blender-pilot-draft
+          path: |
+            blender_drafts/**/*.png
+            blender_drafts/**/*.json
+          if-no-files-found: warn
+          retention-days: 7
+ blender.sha256 | sha256sum -c -
+          tar -xf blender-4.3.2-linux-x64.tar.xz
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-4.3.2-linux-x64/blender" -b --python-exit-code 1 --python-expr 'import numpy, bpy; from bpy_extras.object_utils import world_to_camera_view; print("NumPy OK",numpy.__version__,bpy.app.version_string)'
       - name: Render orthographic 2D sprites
         run: |
           blender -b -t 4 --python-exit-code 1 --python graphics/v71/blender_export.py -- source_tmp/eu_87.glb blender_drafts/eu_87 2048
