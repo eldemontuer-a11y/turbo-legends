@@ -1,0 +1,32 @@
+{
+  "policy": "No production integration until original geometry, textures, commercial adaptation rights, attribution, and third-party rights have been reviewed. CC BY/CC0 metadata alone does not establish ownership. No models extracted from games. No changes to existing 80 cars in this branch.",
+  "sources": [
+    {
+      "id": "eu_87",
+      "uid": "790c40ccff6843eab0b7b4bd18421ff8",
+      "model": "Corvette C8 Stingray",
+      "status": "rejected_for_publication",
+      "reason": "Reported source geometry and textures from other commercial games; previous render for technical testing only."
+    },
+    {
+      "id": "eu_95",
+      "uid": "8178eb7026084e6aad87bcb34aadb110",
+      "model": "Honda Civic Type R FK8",
+      "status": "unverified",
+      "reason": "CC BY label but no description establishing origin; do not integrate."
+    },
+    {
+      "id": "eu_95",
+      "uid": "f2b768d4df884fd48e6ec863c9a51f9c",
+      "model": "Honda Civic Type R FK8 Varis",
+      "status": "rejected_for_publication",
+      "reason": "Description identifies CSR2 source and noncommercial license."
+    },
+    {
+      "uid": "21d44aabfd5b4d5b8af2a23bc292d4cf",
+      "model": "Vintage Sport Car inspired by Camaro SS 396",
+      "status": "candidate_only",
+      "reason": "Creator describes making it in Blender; CC BY; model accuracy, textures and third-party rights still need review. Not a verified match for catalogue Z28 1969."
+    }
+  ]
+}
