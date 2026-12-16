@@ -1,11 +1,11 @@
-name: V7.1 - Blender 2D HD pilot
+name: V7.1 - Blender original-source pilot
 on:
   push:
     branches: [v71-sprites-150]
     paths:
       - '.github/workflows/v71-blender.yml'
-      - 'graphics/v71/blender_export.py'
-      - 'graphics/v71/fetch_blender_pilot.py'
+      - 'graphics/v71/blender_export_right.py'
+      - 'graphics/v71/fetch_porsche_pilot.py'
 permissions:
   contents: read
 concurrency:
@@ -22,10 +22,10 @@ jobs:
           python-version: '3.11'
       - name: Validate Python and install free source downloader
         run: |
-          python -m py_compile graphics/v71/blender_export.py graphics/v71/fetch_blender_pilot.py
+          python -m py_compile graphics/v71/blender_export_right.py graphics/v71/fetch_porsche_pilot.py
           pip install 'objaverse==0.1.7'
-      - name: Check license and acquire real Corvette C8 model
-        run: python graphics/v71/fetch_blender_pilot.py
+      - name: Check source license and acquire Porsche 930 draft
+        run: python graphics/v71/fetch_porsche_pilot.py
       - name: Install official Blender
         run: |
           set -euo pipefail
@@ -38,14 +38,14 @@ jobs:
           "$RUNNER_TEMP/blender-4.3.2-linux-x64/blender" -b --python-exit-code 1 --python-expr 'import numpy, bpy; from bpy_extras.object_utils import world_to_camera_view; print("NumPy OK",numpy.__version__,bpy.app.version_string)'
       - name: Render orthographic 2D sprites
         run: |
-          blender -b -t 4 --python-exit-code 1 --python graphics/v71/blender_export.py -- source_tmp/eu_87.glb blender_drafts/eu_87 2048
+          blender -b -t 4 --python-exit-code 1 --python graphics/v71/blender_export_right.py -- source_tmp/pilot_porsche930.glb blender_drafts/pilot_porsche930 2048
       - name: Check actual outputs
         run: |
           python - <<'PY'
           import json, pathlib,struct
-          p=pathlib.Path('blender_drafts/eu_87')
+          p=pathlib.Path('blender_drafts/pilot_porsche930')
           m=json.loads((p/'manifest.json').read_text())
-          for side in ['A','B']:
+          for side in m['views']:
               f=p/side/'full.png'
               h=f.read_bytes()[:33]
               assert h[:8]==b'\x89PNG\r\n\x1a\n'
