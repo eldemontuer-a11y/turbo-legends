@@ -27,7 +27,7 @@ jobs:
           df -h
           python -m pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --no-cache-dir diffusers==0.35.2 transformers==4.56.2 accelerate==1.10.1 safetensors pillow numpy scipy
-      - name: Generate a single draft, no commercial approval
+      - name: Generate three alternatives for the same C8 pilot only
         run: |
           mkdir -p pilot
           python -u - <<'PY'
@@ -39,13 +39,12 @@ jobs:
           torch.set_num_threads(4)
           model = 'stabilityai/stable-diffusion-xl-base-1.0'
           rev = 'be0c04d4f6adcb11b8222819e223528cfce6f9c5'
-          prompt = ('One single photorealistic silver metallic mid-engine sports coupe inspired by a Corvette C8, exact '
-                    'orthographic side elevation 90 degrees, FRONT NOSE AND HEADLIGHT ON THE RIGHT, '
-                    'rear taillight on left, complete car centered, both wheels visible, realistic detailed '
-                    '2D HD racing game sprite, detailed realistic body panels, clean silhouette, even studio lighting, plain bright pure '
-                    'green chroma key background, no ground shadow, no logos or lettering')
-          negative = ('front facing left, three quarter view, perspective, front view, rear view, '
-                      'cropped car, multiple cars, text, logo, watermark, shadow, scenery')
+          prompt = ('Professional studio automotive photograph, one metallic silver 2023 Chevrolet Corvette C8 Stingray coupe, '
+                    'perfect orthographic side profile, nose pointing right, rear left, two circular alloy wheels, '
+                    'realistic sculpted bodywork, angular LED headlights, black side intake, glossy paint reflections, '
+                    'isolated solid chroma green background, full vehicle, no shadow')
+          negative = ('cartoon, illustration, vector, flat shading, toy, low poly, sketch, deformed body, extra wheels, '
+                      'multiple cars, collage, text, logo, watermark, three quarter view, perspective, front facing left')
           print('Loading SDXL on CPU', flush=True)
           pipe = StableDiffusionXLImg2ImgPipeline.from_pretrained(model, revision=rev, variant='fp16',
               torch_dtype=torch.bfloat16, use_safetensors=True, low_cpu_mem_usage=True)
@@ -85,61 +84,68 @@ jobs:
                   line([(x,341),(x+40*math.cos(t),341+40*math.sin(t))],'#c1c6ca',7)
               ellipse((x-10,331,x+10,351),'#444950','#adb1b5',1)
           guide=guide.resize((W,H),Image.Resampling.LANCZOS)
+          guide=guide.resize((1152,576),Image.Resampling.LANCZOS)
+          W,H=guide.size
           guide.save('pilot/guide.png')
-          start = time.monotonic()
-          def progress(pipeline, i, t, kwargs):
-              print(f'Denoising step {i+1}', flush=True)
-              return kwargs
-          with torch.inference_mode():
-              image = pipe(prompt=prompt, negative_prompt=negative, image=guide, strength=0.48,
-                  num_inference_steps=32, guidance_scale=6.5,
-                  generator=torch.Generator('cpu').manual_seed(7188),
-                  callback_on_step_end=progress).images[0]
-          image.save('pilot/raw.png')
-          rgb = np.asarray(image.convert('RGB')).astype(np.int16)
-          red, green, blue = rgb[:,:,0], rgb[:,:,1], rgb[:,:,2]
-          key = (green > 75) & (green-red > 32) & (green-blue > 32)
-          seeds = np.zeros(key.shape, dtype=bool)
-          seeds[0,:]=key[0,:]; seeds[-1,:]=key[-1,:]
-          seeds[:,0]=key[:,0]; seeds[:,-1]=key[:,-1]
-          bg = binary_propagation(seeds, mask=key)
-          # Remove only clearly green regions, including gaps between wheels.
-          bg |= key
-          components, count = label(~bg)
-          areas = np.bincount(components.ravel())
-          significant = int((areas[1:] > 0.012 * W * H).sum())
-          rgba = np.concatenate((rgb.astype(np.uint8), np.where(bg,0,255).astype(np.uint8)[:,:,None]),axis=2)
-          sprite = Image.fromarray(rgba)
-          coverage = float(bg.mean())
-          metadata = {'status':'DRAFT_ONLY_NOT_APPROVED', 'model':model, 'revision':rev,
-                      'model_license':'CreativeML Open RAIL++-M',
-                      'license_url':'https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md',
-                      'prompt':prompt, 'negative_prompt':negative, 'seed':7188,
-                      'native_resolution':[1024,512], 'conditioning':'original drawn guide, SDXL img2img, strength 0.48', 'background_removed_fraction':coverage, 'large_foreground_components':significant,
-                      'front_right':'requires human visual validation',
-                      'wheel_separation':'not performed', 'vehicle_ip':'not cleared',
-                      'runtime_seconds':round(time.monotonic()-start)}
-          if 0.10 < coverage < 0.95 and significant == 1 and sprite.getbbox():
-              sprite = sprite.crop(sprite.getbbox())
-              sprite.thumbnail((1940,1940), Image.Resampling.LANCZOS)
-              if sprite.width < 1940:
-                  factor = min(1940/sprite.width,1940/sprite.height)
-                  sprite = sprite.resize((round(sprite.width*factor),round(sprite.height*factor)),Image.Resampling.LANCZOS)
-              canvas = Image.new('RGBA',(2048,2048))
-              canvas.alpha_composite(sprite,((2048-sprite.width)//2,(2048-sprite.height)//2))
-              canvas.save('pilot/sprite_2048_draft.png')
-              metadata['export_resolution']=[2048,2048]
-              metadata['upscaled_not_native_hd']=True
-          else:
-              metadata['background_error']='Chroma key or foreground count failed; raw preview only'
-          with open('pilot/metadata.json','w') as f: json.dump(metadata,f,indent=2)
-          print(json.dumps(metadata,indent=2))
+          import os
+          for variant,strength,seed in [('A',0.72,7191),('B',0.84,7192),('C',0.78,7193)]:
+              out=f'pilot/{variant}'
+              os.makedirs(out,exist_ok=True)
+              print(f'Variant {variant}: strength={strength}, seed={seed}',flush=True)
+              start = time.monotonic()
+              def progress(pipeline, i, t, kwargs):
+                  print(f'Denoising step {i+1}', flush=True)
+                  return kwargs
+              with torch.inference_mode():
+                  image = pipe(prompt=prompt, negative_prompt=negative, image=guide, strength=strength,
+                      num_inference_steps=40, guidance_scale=7.0,
+                      generator=torch.Generator('cpu').manual_seed(seed),
+                      callback_on_step_end=progress).images[0]
+              image.save(f'{out}/raw.png')
+              rgb = np.asarray(image.convert('RGB')).astype(np.int16)
+              red, green, blue = rgb[:,:,0], rgb[:,:,1], rgb[:,:,2]
+              key = (green > 75) & (green-red > 32) & (green-blue > 32)
+              seeds = np.zeros(key.shape, dtype=bool)
+              seeds[0,:]=key[0,:]; seeds[-1,:]=key[-1,:]
+              seeds[:,0]=key[:,0]; seeds[:,-1]=key[:,-1]
+              bg = binary_propagation(seeds, mask=key)
+              # Remove only clearly green regions, including gaps between wheels.
+              bg |= key
+              components, count = label(~bg)
+              areas = np.bincount(components.ravel())
+              significant = int((areas[1:] > 0.012 * W * H).sum())
+              rgba = np.concatenate((rgb.astype(np.uint8), np.where(bg,0,255).astype(np.uint8)[:,:,None]),axis=2)
+              sprite = Image.fromarray(rgba)
+              coverage = float(bg.mean())
+              metadata = {'status':'DRAFT_ONLY_NOT_APPROVED', 'model':model, 'revision':rev,
+                          'model_license':'CreativeML Open RAIL++-M',
+                          'license_url':'https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md',
+                          'prompt':prompt, 'negative_prompt':negative, 'seed':seed,
+                          'native_resolution':[W,H], 'conditioning':'original drawn guide, SDXL img2img', 'strength':strength, 'background_removed_fraction':coverage, 'large_foreground_components':significant,
+                          'front_right':'requires human visual validation',
+                          'wheel_separation':'not performed', 'vehicle_ip':'not cleared',
+                          'runtime_seconds':round(time.monotonic()-start)}
+              if 0.10 < coverage < 0.95 and significant == 1 and sprite.getbbox():
+                  sprite = sprite.crop(sprite.getbbox())
+                  sprite.thumbnail((1940,1940), Image.Resampling.LANCZOS)
+                  if sprite.width < 1940:
+                      factor = min(1940/sprite.width,1940/sprite.height)
+                      sprite = sprite.resize((round(sprite.width*factor),round(sprite.height*factor)),Image.Resampling.LANCZOS)
+                  canvas = Image.new('RGBA',(2048,2048))
+                  canvas.alpha_composite(sprite,((2048-sprite.width)//2,(2048-sprite.height)//2))
+                  canvas.save(f'{out}/sprite_2048_draft.png')
+                  metadata['export_resolution']=[2048,2048]
+                  metadata['upscaled_not_native_hd']=True
+              else:
+                  metadata['background_error']='Chroma key or foreground count failed; raw preview only'
+              with open(f'{out}/metadata.json','w') as f: json.dump(metadata,f,indent=2)
+              print(json.dumps(metadata,indent=2))
           PY
       - name: Upload draft for user validation
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v71-sdxl-c8-guided-draft
+          name: v71-sdxl-c8-realism-v3
           path: pilot/
           if-no-files-found: warn
           retention-days: 7
