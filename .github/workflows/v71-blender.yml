@@ -1,0 +1,59 @@
+name: V7.1 - Blender 2D HD pilot
+on:
+  push:
+    branches: [v71-sprites-150]
+    paths:
+      - '.github/workflows/v71-blender.yml'
+      - 'graphics/v71/blender_export.py'
+      - 'graphics/v71/fetch_blender_pilot.py'
+permissions:
+  contents: read
+concurrency:
+  group: v71-blender
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate Python and install free source downloader
+        run: |
+          python -m py_compile graphics/v71/blender_export.py graphics/v71/fetch_blender_pilot.py
+          pip install 'objaverse==0.1.7'
+      - name: Check license and acquire real Corvette C8 model
+        run: python graphics/v71/fetch_blender_pilot.py
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Render orthographic 2D sprites
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python graphics/v71/blender_export.py -- source_tmp/eu_87.glb blender_drafts/eu_87 2048
+      - name: Check actual outputs
+        run: |
+          python - <<'PY'
+          import json, pathlib,struct
+          p=pathlib.Path('blender_drafts/eu_87')
+          m=json.loads((p/'manifest.json').read_text())
+          for side in ['A','B']:
+              f=p/side/'full.png'
+              h=f.read_bytes()[:33]
+              assert h[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',h[16:24])==(2048,2048)
+              assert h[25]==6, 'not RGBA'
+          print(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v71-blender-pilot-draft
+          path: |
+            blender_drafts/**/*.png
+            blender_drafts/**/*.json
+          if-no-files-found: warn
+          retention-days: 7
