@@ -4,7 +4,7 @@ Only approved source GLBs, no game deployment. All views require review.
 import bpy, math, json, re, sys
 from pathlib import Path
 from mathutils import Vector, Matrix
-from mathutils.object_utils import world_to_camera_view
+from bpy_extras.object_utils import world_to_camera_view
 
 def bounds(obs):
     pts=[o.matrix_world @ Vector(v) for o in obs for v in o.bound_box]
