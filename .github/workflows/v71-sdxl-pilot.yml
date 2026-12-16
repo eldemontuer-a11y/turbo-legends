@@ -1,0 +1,105 @@
+name: V7.1 - SDXL CPU sprite pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [v71-sprites-150]
+    paths: ['.github/workflows/v71-sdxl-pilot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: v71-sdxl-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU dependencies
+        run: |
+          df -h
+          python -m pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir diffusers==0.35.2 transformers==4.56.2 accelerate==1.10.1 safetensors pillow numpy scipy
+      - name: Generate a single draft, no commercial approval
+        run: |
+          mkdir -p pilot
+          python -u - <<'PY'
+          import json, torch, time
+          from diffusers import StableDiffusionXLPipeline
+          from PIL import Image
+          import numpy as np
+          from scipy.ndimage import binary_propagation
+          torch.set_num_threads(4)
+          model = 'stabilityai/stable-diffusion-xl-base-1.0'
+          rev = 'be0c04d4f6adcb11b8222819e223528cfce6f9c5'
+          prompt = ('A single silver metallic 2020 Corvette C8 inspired mid-engine sports coupe, exact '
+                    'orthographic side elevation 90 degrees, FRONT NOSE AND HEADLIGHT ON THE RIGHT, '
+                    'rear taillight on left, complete car centered, both wheels visible, realistic detailed '
+                    '2D HD racing game sprite, clean silhouette, even studio lighting, plain bright pure '
+                    'green chroma key background, no ground shadow, no logos or lettering')
+          negative = ('front facing left, three quarter view, perspective, front view, rear view, '
+                      'cropped car, multiple cars, text, logo, watermark, shadow, scenery')
+          print('Loading SDXL on CPU', flush=True)
+          pipe = StableDiffusionXLPipeline.from_pretrained(model, revision=rev, variant='fp16',
+              torch_dtype=torch.bfloat16, use_safetensors=True, low_cpu_mem_usage=True)
+          pipe.enable_attention_slicing()
+          pipe.to('cpu')
+          start = time.monotonic()
+          def progress(pipeline, i, t, kwargs):
+              print(f'Denoising step {i+1}/18', flush=True)
+              return kwargs
+          with torch.inference_mode():
+              image = pipe(prompt=prompt, negative_prompt=negative, width=768, height=512,
+                  num_inference_steps=18, guidance_scale=6.0,
+                  generator=torch.Generator('cpu').manual_seed(7187),
+                  callback_on_step_end=progress).images[0]
+          image.save('pilot/raw.png')
+          rgb = np.asarray(image.convert('RGB')).astype(np.int16)
+          red, green, blue = rgb[:,:,0], rgb[:,:,1], rgb[:,:,2]
+          key = (green > 75) & (green-red > 32) & (green-blue > 32)
+          seeds = np.zeros(key.shape, dtype=bool)
+          seeds[0,:]=key[0,:]; seeds[-1,:]=key[-1,:]
+          seeds[:,0]=key[:,0]; seeds[:,-1]=key[:,-1]
+          bg = binary_propagation(seeds, mask=key)
+          rgba = np.concatenate((rgb.astype(np.uint8), np.where(bg,0,255).astype(np.uint8)[:,:,None]),axis=2)
+          sprite = Image.fromarray(rgba)
+          coverage = float(bg.mean())
+          metadata = {'status':'DRAFT_ONLY_NOT_APPROVED', 'model':model, 'revision':rev,
+                      'model_license':'CreativeML Open RAIL++-M',
+                      'license_url':'https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md',
+                      'prompt':prompt, 'negative_prompt':negative, 'seed':7187,
+                      'native_resolution':[768,512], 'background_removed_fraction':coverage,
+                      'front_right':'requires human visual validation',
+                      'wheel_separation':'not performed', 'vehicle_ip':'not cleared',
+                      'runtime_seconds':round(time.monotonic()-start)}
+          if 0.10 < coverage < 0.95 and sprite.getbbox():
+              sprite = sprite.crop(sprite.getbbox())
+              sprite.thumbnail((1940,1940), Image.Resampling.LANCZOS)
+              if sprite.width < 1940:
+                  factor = min(1940/sprite.width,1940/sprite.height)
+                  sprite = sprite.resize((round(sprite.width*factor),round(sprite.height*factor)),Image.Resampling.LANCZOS)
+              canvas = Image.new('RGBA',(2048,2048))
+              canvas.alpha_composite(sprite,((2048-sprite.width)//2,(2048-sprite.height)//2))
+              canvas.save('pilot/sprite_2048_draft.png')
+              metadata['export_resolution']=[2048,2048]
+              metadata['upscaled_not_native_hd']=True
+          else:
+              metadata['background_error']='Chroma key insufficient; raw preview only'
+          with open('pilot/metadata.json','w') as f: json.dump(metadata,f,indent=2)
+          print(json.dumps(metadata,indent=2))
+          PY
+      - name: Upload draft for user validation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v71-sdxl-c8-draft
+          path: pilot/
+          if-no-files-found: warn
+          retention-days: 7
